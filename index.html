@@ -1,6 +1,10 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* 依照時間切換深淺底色：06:00～17:59 淺色，其他時間深色（每分鐘檢查一次） */
+(function(){function t(){var h=new Date().getHours();document.documentElement.dataset.theme=(h>=6&&h<18)?'light':'dark'}t();setInterval(t,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)t()})})();
+</script>
 <title>ことば線 JLPT</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +46,14 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15p
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .jp{font-family:var(--f-jp)}
 button{font:inherit;color:inherit;cursor:pointer}
+body[data-lv="N4"]{--line:#2f86c9;--line-press:#226aa3;--line-ink:#ffffff;--line-soft:#dbe9f5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-lv="N4"]{--line:#4a9fe0;--line-press:#2f86c9;--line-ink:#06101a;--line-soft:#16304a}}
+:root[data-theme="dark"] body[data-lv="N4"]{--line:#4a9fe0;--line-press:#2f86c9;--line-ink:#06101a;--line-soft:#16304a}
+button.lv{font-family:inherit;color:var(--ink);cursor:pointer}
+.furi-tg{flex:0 0 auto;border:1px solid var(--rule);background:var(--surface);color:var(--muted);border-radius:8px;padding:5px 9px;font:700 12px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.furi-tg[aria-pressed="true"]{color:var(--line);border-color:var(--line)}
+body.no-furi #lesson rt,body.no-furi #guide rt{visibility:hidden}
+button.lv:not(.on):hover{border-color:var(--muted)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--n4);outline-offset:2px}
 .app{max-width:560px;margin:0 auto;padding-block:20px 48px;display:flex;flex-direction:column;gap:22px}
 
@@ -98,6 +110,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--n4);outline-off
 .station.locked .meta{color:var(--muted)}
 .meta .mn{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:var(--n4);border:1px solid color-mix(in srgb,var(--n4) 40%,transparent);border-radius:5px;padding:0 6px;letter-spacing:.02em}
 
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn{border:0;border-radius:12px;padding:10px 18px;font-weight:700;font-size:15px;background:var(--line);color:var(--line-ink);box-shadow:0 4px 0 var(--line-press);transition:transform .06s,box-shadow .06s;white-space:nowrap}
 .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line-press)}
 .btn:disabled{background:var(--surface-2);color:var(--muted);box-shadow:0 4px 0 var(--rule);cursor:default}
@@ -120,6 +133,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--n4);outline-off
 
 .review{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:12px}
 .review .meta small{display:block}
+.review.vlib{flex-wrap:wrap}.review.vlib .meta{flex:1 1 160px;min-width:0}
+.vsrc{flex:1 1 100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
+.vsrc span{font-weight:700;margin-right:2px}
+.vsrc button{border:1px solid var(--rule);background:var(--surface);color:var(--muted);border-radius:99px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
+.vsrc button[aria-pressed="true"]{background:var(--line);border-color:var(--line);color:var(--line-ink)}
+.vsrc-note{flex:1 1 100%;color:var(--muted);font-size:12px}
 .review.talk{border-color:color-mix(in srgb,var(--n1) 45%,var(--rule))}
 .tog{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--muted);cursor:pointer}
 .tog input{width:16px;height:16px;accent-color:var(--line)}
@@ -203,6 +222,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--n4);outline-off
 .l-head{display:flex;align-items:center;gap:14px;padding-block:16px 8px}
 .x{background:none;border:0;padding:6px;border-radius:8px;color:var(--muted);display:grid;place-items:center}
 .x svg{width:22px;height:22px}
+.l-prog{flex:1;min-width:0;display:flex}
+.goal-trail{--trail-fill:var(--gold);margin:4px 0 2px}
 .prog{flex:1;height:14px;border-radius:99px;background:var(--surface-2);border:1px solid var(--rule);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--line);border-radius:99px;transition:width .35s ease}
 .hearts{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--heart);font-variant-numeric:tabular-nums}
@@ -240,6 +261,7 @@ ruby rt{font-size:.42em;color:var(--muted);font-weight:500}
 .bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .tile{background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:8px 14px;font-family:var(--f-jp);font-size:20px;font-weight:700;box-shadow:0 3px 0 var(--rule)}
 .tile.used{background:var(--surface-2);color:transparent;box-shadow:none;cursor:default}
+.tile.used rt{visibility:hidden}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .match .col{display:flex;flex-direction:column;gap:10px}
 .match .opt{justify-content:center;height:62px;min-height:0}
@@ -288,6 +310,24 @@ ruby rt{font-size:.42em;color:var(--muted);font-weight:500}
 .bot.happy .arm-l{transform-box:fill-box;transform-origin:50% 10%;transform:rotate(55deg)}
 .bot.happy .arm-r{transform-box:fill-box;transform-origin:50% 10%;transform:rotate(-55deg)}
 .bot.sad .bot-all{animation:droop .5s ease-out forwards}
+.bot.pix .bot-all{animation-timing-function:steps(3,end)}
+.bot.pix.sad .bot-all{animation-timing-function:steps(3,end)}
+
+/* 進度條：沐沐爬向終點 */
+.trail{position:relative;height:34px;flex:1;min-width:0}
+.trail-track{position:absolute;left:0;right:20px;bottom:3px;height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--rule);overflow:hidden}
+.trail-track i{display:block;height:100%;width:calc(var(--p)*100%);background:var(--trail-fill,var(--line));border-radius:99px;transition:width .5s steps(5,end)}
+.crawler{position:absolute;bottom:8px;left:calc((100% - 46px)*var(--p));width:26px;height:27px;transition:left .5s steps(5,end)}
+.crawler svg,.flag svg{display:block;width:100%;height:100%}
+.crawler .bot.walker .bot-all{animation:scoot .6s steps(2,end) infinite}
+.flag{position:absolute;right:0;bottom:3px;width:18px;height:28px}
+.cheer{position:absolute;right:16px;bottom:4px;width:28px;height:31px;display:none}
+.trail .crawler .bot,.trail .cheer .bot{width:100%!important;height:100%!important;margin:0!important}
+.trail.done .crawler{display:none}.trail.done .cheer{display:block}
+.trail.done .cheer .bot-all{animation:cheer .6s steps(4,end) 4}
+@keyframes scoot{50%{transform:translateY(-3px)}}
+@keyframes cheer{0%,100%{transform:translateY(0)}25%{transform:translateY(-6px)}50%{transform:translateY(-10px)}75%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.crawler .bot.walker .bot-all,.trail.done .cheer .bot-all{animation:none}.crawler,.trail-track i{transition:none}}
 @keyframes bob{50%{transform:translateY(-3px)}}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes hop{40%{transform:translateY(-12px) scale(1.04,.97)}70%{transform:translateY(0) scale(1.03,.95)}}
@@ -327,6 +367,8 @@ ruby rt{font-size:.42em;color:var(--muted);font-weight:500}
 <div class="app" id="home"></div>
 <div class="lesson" id="lesson" hidden></div>
 <div class="lesson guide" id="guide" hidden></div>
+<script src="vocab-n5.js"></script>
+<script src="vocab-n4.js"></script>
 
 <script>
 /* ---------- icons ---------- */
@@ -392,7 +434,8 @@ const READ_PAIRS=[];
 来る|くる 来ない|こない 来なかった|こなかった 来た|きた 行っ|いっ 行か|いか 行く|いく 飲|の 読|よ 買|か 待|ま 帰|かえ 会|あ
 寝|ね 起き|おき 食べ|たべ 見|み 開け|あけ 話|はな 書|か 家|うち 彼|かれ 早|はや 週末|しゅうまつ 酒|さけ
 毎朝|まいあさ 何も|なにも 誰も|だれも 日本|にほん 夜|よる 七時|しちじ 7時|しちじ
-歩き|あるき 天気|てんき 一つ|ひとつ 1つ|ひとつ １つ|ひとつ 夏休み|なつやすみ 速い|はやい 早い|はやい 好き|すき 分かり|わかり 分り|わかり 京都|きょうと 鍵|かぎ 財布|さいふ 方|ほう 良い|いい`.split(/\s+/).forEach(p=>{const [k,r]=p.split('|');if(k&&r)READ_PAIRS.push([k,r])});
+歩き|あるき 天気|てんき 一つ|ひとつ 1つ|ひとつ １つ|ひとつ 夏休み|なつやすみ 速い|はやい 早い|はやい 好き|すき 分かり|わかり 分り|わかり 京都|きょうと 鍵|かぎ 財布|さいふ 方|ほう 良い|いい
+頭|あたま 痛い|いたい 痛|いた 教え|おしえ 用事|ようじ 一度|いちど 言って|いって 漢字|かんじ 少し|すこし 話せ|はなせ 来られ|こられ 見え|みえ 使え|つかえ 音楽|おんがく 聞き|きき 聞こえ|きこえ 大学|だいがく 通って|かよって 店|みせ 安い|やすい 電気|でんき 開いて|あいて 壊れて|こわれて 忘れ|わすれ 壁|かべ 置いて|おいて 予約|よやく 前|まえ 買って|かって 降って|ふって 掛け|かけ 御飯|ごはん ご飯|ごはん 勤め|つとめ 読め|よめ 何処|どこ 隣|となり 町|まち 授業|じゅぎょう 皿|さら 洗|あら 落と|おと 全部|ぜんぶ 閉ま|しま 閉め|しめ 弾|ひ 机|つくえ 上|うえ 一度|いちど`.split(/\s+/).forEach(p=>{const [k,r]=p.split('|');if(k&&r)READ_PAIRS.push([k,r])});
 READ_PAIRS.sort((a,b)=>b[0].length-a[0].length);
 const toKana=t=>{let s=String(t);for(const [k,r] of READ_PAIRS)s=s.split(k).join(r);return s};
 /* 在「電腦聽到」的漢字上加小平假名：對照表＝評分用的讀音表＋所有課程單字 */
@@ -416,6 +459,11 @@ function furi(text){
   }
   return out;
 }
+/* N4 起的題目用「漢字{よみ}」標記：J＝顯示（漢字上標假名）、K＝讀音（假名）、P＝純漢字 */
+const MARK=/([一-鿿々〆]+)\{([^}]+)\}/g;
+const J=t=>String(t).replace(MARK,'<ruby>$1<rt>$2</rt></ruby>');
+const K=t=>String(t).replace(MARK,'$2');
+const P=t=>String(t).replace(MARK,'$1');
 function speakQ(html,cls,say,accepts){return {type:'speak',prompt:'唸唸看',show:{html,cls},speak:say,accepts,answerHtml:html}}
 /* 假名口說題：單一個假名電腦聽不出來，改唸「含有這個假名的短單字」，畫面標出那個假名 */
 const KANA_WORD={};
@@ -546,7 +594,7 @@ const speakKanaQ=i=>{
   return q;
 };
 const speakWordQ=i=>speakQ(rb(i),'word',i.r,[i.w,i.r,...(DIGIT[i.w]?[DIGIT[i.w]]:[])]);
-const speakSentQ=s=>{const k=s.jp.join('');return speakQ(s.jp.join(' '),'sent',k,[k,...(KJ[k]||[])])};
+const speakSentQ=s=>{const k=s.jp.join(''),kk=K(k);return speakQ(J(s.jp.join(' ')),'sent',K(s.jp.join(' ')),[...new Set([P(k),kk,...(KJ[kk]||[])])])};
 function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function scoreSpeech(q,alts){
   let best=0,bx='',by='';
@@ -657,19 +705,20 @@ function buildVocab(items){
 }
 
 function buildGrammar({sents,fills,vocab}){
+  vocab=libVocab(vocab);
   const qs=[];
   const pool=[...new Set(sents.flatMap(s=>s.jp).concat(['を','に','が','も','ここ','ほん']))];
   sents.forEach(s=>{
     const extra=sample(pool.filter(t=>!s.jp.includes(t)),2);
-    qs.push({type:'arrange',prompt:'把這句話翻成日文',zh:s.zh,tokens:s.jp,accept:[s.jp,...s.alts].map(t=>t.join('')),bank:shuffle([...s.jp,...extra]),answerHtml:s.jp.join(' '),altHtml:s.alts.map(t=>t.join(' '))});
+    qs.push({type:'arrange',prompt:'把這句話翻成日文',zh:s.zh,tokens:s.jp,accept:[s.jp,...s.alts].map(t=>t.join('')),bank:shuffle([...s.jp,...extra]),speak:K(s.jp.join(' ')),answerHtml:J(s.jp.join(' ')),altHtml:s.alts.map(t=>J(t.join(' ')))});
   });
   const optS=sents.map(s=>({key:s.zh,html:s.zh}));
-  sample(sents,2).forEach(s=>qs.push(choiceQ({kind:'listen',prompt:'聽聽看，這句話是什麼意思？',speak:s.jp.join(''),correct:{key:s.zh,html:s.zh},pool:optS})));
+  sample(sents,2).forEach(s=>qs.push(choiceQ({kind:'listen',prompt:'聽聽看，這句話是什麼意思？',speak:K(s.jp.join(' ')),correct:{key:s.zh,html:s.zh},pool:optS})));
   fills.forEach(f=>{
     const opts=shuffle(f.opts);
     qs.push({type:'choice',prompt:'空格要填什麼？',jpOpts:true,
-      show:{html:`${f.before}<span class="blank">＿</span>${f.after}`,cls:'sent',sub:f.zh},
-      speak:f.before+f.ans+f.after,options:opts,answer:opts.indexOf(f.ans)});
+      show:{html:`${J(f.before)}<span class="blank">＿</span>${J(f.after)}`,cls:'sent',sub:f.zh},
+      speak:K(f.before+f.ans+(/は$/.test(f.ans)?' ':'')+f.after),options:opts.map(J),answer:opts.indexOf(f.ans)});
   });
   const optZh=vocab.map(i=>({key:i.zh,html:i.zh}));
   sample(vocab,2).forEach(i=>qs.push(choiceQ({prompt:'這是什麼意思？',show:{html:rb(i),cls:'word'},speak:i.r,correct:{key:i.zh,html:i.zh},pool:optZh})));
@@ -709,8 +758,30 @@ const VERBS=`1|去|行きます:いきます|行く:いく|行かない:いか�
   const m=v.f.masu,stem=x=>x.replace(/ます$/,'');
   v.f.mashita={w:stem(m.w)+'ました',r:stem(m.r)+'ました'};v.f.masen={w:stem(m.w)+'ません',r:stem(m.r)+'ません'};v.f.masendeshita={w:stem(m.w)+'ませんでした',r:stem(m.r)+'ませんでした'};
   return v});
+/* 可能形：第一類 u→e＋る、第二類 る→られる、する→できる、くる→こられる */
+const U_ROW={'う':['い','え','わ'],'く':['き','け','か'],'ぐ':['ぎ','げ','が'],'す':['し','せ','さ'],'つ':['ち','て','た'],'ぬ':['に','ね','な'],'ぶ':['び','べ','ば'],'む':['み','め','ま'],'る':['り','れ','ら']};
+VERBS.forEach(v=>{
+  const d=v.f.dict,cut=x=>x.slice(0,-1);
+  if(v.g===1){const [,e]=U_ROW[d.r.slice(-1)];v.f.pot={w:cut(d.w)+e+'る',r:cut(d.r)+e+'る'}}
+  else if(v.g===2){v.f.pot={w:cut(d.w)+'られる',r:cut(d.r)+'られる'}}
+  else if(d.r.endsWith('くる')){v.f.pot={w:d.w.replace(/る$/,'られる'),r:'こられる'}}
+  else{v.f.pot={w:d.w.replace(/する$/,'できる'),r:d.r.replace(/する$/,'できる')}}
+  addFuri(v.f.pot.w,v.f.pot.r);
+});
+function potFakes(v){
+  const r=v.f.dict.r,b=r.slice(0,-1);
+  if(v.g===1){const [i,,a]=U_ROW[r.slice(-1)];const e=U_ROW[r.slice(-1)][1];return [b+i+'られる',b+a+'れる',b+e+'れる']}
+  if(v.g===2)return [b+'らる',b+'ける',r+'れる'];
+  if(r.endsWith('くる'))return ['きられる','くれる','こらる'];
+  const p=r.replace(/する$/,'');return [p+'しれる',p+'すれる',p+'しられる'];
+}
+function potQ(v,from){
+  const opts=shuffle([v.f.pot.r,...potFakes(v)]);
+  return {type:'choice',prompt:`「${v.zh}」的可能形是哪一個？`,jpOpts:true,
+    show:{html:rb(v.f[from]),cls:'word'},speak:v.f[from].r,options:opts,answer:opts.indexOf(v.f.pot.r)};
+}
 function conjQ(v,from,to){
-  const others=sample(Object.keys(v.f).filter(k=>k!==from&&k!==to&&v.f[k].r!==v.f[to].r),3);
+  const others=sample(Object.keys(v.f).filter(k=>k!==from&&k!==to&&k!=='pot'&&v.f[k].r!==v.f[to].r),3);
   const opts=shuffle([to,...others]);
   return {type:'choice',prompt:`「${v.zh}」的${FORM_LABEL[to]}是哪一個？`,jpOpts:true,
     show:{html:rb(v.f[from]),cls:'word'},speak:v.f[from].r,
@@ -732,7 +803,7 @@ function buildVerbGroups(){
 }
 function buildPlain(cfg,conj){
   const base=buildGrammar(cfg);
-  const extra=conj.flatMap(([from,to,n])=>sample(VERBS,n).map(v=>conjQ(v,from,to)));
+  const extra=conj.flatMap(([from,to,n])=>sample(VERBS,n).map(v=>to==='pot'?potQ(v,from):conjQ(v,from,to)));
   const speaks=base.filter(q=>q.type==='speak');
   const rest=shuffle([...base.filter(q=>q.type!=='speak'),...extra]).slice(0,13);
   return shuffle([...rest,...speaks]);
@@ -962,12 +1033,272 @@ const SECTIONS=[
   const at=SECTIONS.findIndex(s=>s.id==='grammar');
   SECTIONS.splice(at,2,...MINNA.map(m=>({id:m.id,name:m.name,desc:m.desc,lessons:m.ids.map(([id,mn])=>Object.assign(pool[id],{mn}))})));
 })();
-let _n=0;
-const LESSONS=SECTIONS.flatMap(s=>s.lessons.map(l=>({...l,sec:s.id,no:String(++_n).padStart(2,'0')})));
+
+/* ---------- N4 線：《大家的日本語》初級 II ---------- */
+SECTIONS.push({id:'n4a',lv:'N4',name:'文法・第26～30課',desc:'對應《大家的日本語》初級 II 開頭',lessons:[
+  {id:'ndesu',mn:'第26課',stamp:'ん',title:'〜んです・〜ていただけませんか',sub:'說明理由、追問原因、客氣地拜託',build:()=>buildGrammar({
+    sents:[S_('どう した ん です か','怎麼了？'),S_('頭{あたま} が 痛{いた}い ん です','我頭痛。'),S_('日本語{にほんご} を 教{おし}えて いただけません か','可以請您教我日文嗎？'),S_('どこ で 買{か}った ん です か','（那個）在哪裡買的？'),S_('もう 一度{いちど} 言{い}って いただけません か','可以請您再說一次嗎？')],
+    fills:[F_('明日{あした}は 用事{ようじ}が ある','ん','です。','ん を が に','明天有事（說明理由）。'),F_('どうして 昨日{きのう} 来{こ}なかった','ん','ですか。','ん を が に','昨天為什麼沒來？'),F_('この 漢字{かんじ}の 読{よ}み方{かた}を 教{おし}えて ','いただけません','か。','いただけません ください あげません いきません','可以請您教我這個漢字的讀法嗎？'),F_('今日{きょう}は 暇{ひま}','な','んです。','な だ の に','今天有空（說明情況）。')],
+    vocab:V(`頭|あたま|頭
+      痛い|いたい|痛的
+      教えて|おしえて|教（て形）
+      用事|ようじ|（要辦的）事情
+      読み方|よみかた|讀法
+      どうして|どうして|為什麼`)})},
+  {id:'kanou',mn:'第27課',stamp:'可',title:'可能形',sub:'よめる、たべられる、できる；みえます・きこえます',build:()=>buildPlain({
+    sents:[S_('私{わたし} は 漢字{かんじ} が 読{よ}めます','我會讀漢字。'),S_('日本語{にほんご} が 少{すこ}し 話{はな}せます|少{すこ}し 日本語{にほんご} が 話{はな}せます','我會說一點日文。'),S_('明日{あした} は 来{こ}られません','明天沒辦法來。'),S_('窓{まど} から 海{うみ} が 見{み}えます|海{うみ} が 窓{まど} から 見{み}えます','從窗戶看得到海。'),S_('ここ で カード が 使{つか}えます か|カード が ここ で 使{つか}えます か','這裡可以用信用卡嗎？')],
+    fills:[F_('私{わたし}は ピアノが 弾{ひ}','けます','。','けます きらます かます こます','我會彈鋼琴。'),F_('この きのこは ','食{た}べられます','か。','食{た}べられます 食{た}べらます 食{た}べけます 食{た}べれります','這個菇可以吃嗎？'),F_('日本語{にほんご}が 少{すこ}し ','できます','。','できます します すれます しれます','會一點日文。'),F_('隣{となり}の 部屋{へや}から 音楽{おんがく}が ','聞{き}こえます','。','聞{き}こえます 聞{き}きます 聞{き}かます 聞{き}こます','從隔壁房間聽得到音樂。'),F_('私{わたし}は 日本語{にほんご}','が','話{はな}せます。','が を で に','我會說日文。')],
+    vocab:V(`読めます|よめます|會讀
+      話せます|はなせます|會說
+      見えます|みえます|看得到
+      聞こえます|きこえます|聽得到
+      使えます|つかえます|能用
+      漢字|かんじ|漢字`)},[['dict','pot',3],['masu','pot',2]])},
+  {id:'nagara',mn:'第28課',stamp:'邊',title:'〜ながら・〜ています（習慣）・〜し',sub:'一邊～一邊～、平常都～、又～又～',build:()=>buildGrammar({
+    sents:[S_('音楽{おんがく} を 聞{き}きながら 勉強{べんきょう} します','一邊聽音樂一邊讀書。'),S_('テレビ を 見{み}ながら ご飯{はん} を 食{た}べます','一邊看電視一邊吃飯。'),S_('毎朝{まいあさ} ジョギング を して います','每天早上都慢跑。'),S_('この 店{みせ} は 安{やす}い し、おいしい です','這家店又便宜又好吃。'),S_('アルバイト を しながら 大学{だいがく} に 通{かよ}って います','一邊打工一邊上大學。')],
+    fills:[F_('コーヒーを 飲{の}','みながら','新聞{しんぶん}を 読{よ}みます。','みながら んで んだ みます','一邊喝咖啡一邊看報紙。'),F_('この アパートは 駅{えき}から 近{ちか}い','し','、広{ひろ}いです。','し て が を','這間公寓離車站近，又寬敞。'),F_('歌{うた}を 歌{うた}い','ながら','歩{ある}きます。','ながら て たり し','一邊唱歌一邊走路。'),F_('あの 町{まち}は 静{しず}か','だし','、きれいです。','だし し なし くて','那個城鎮又安靜又漂亮。')],
+    vocab:V(`新聞|しんぶん|報紙
+      近い|ちかい|近的
+      広い|ひろい|寬敞的
+      歌|うた|歌
+      大学|だいがく|大學
+      安い|やすい|便宜的`)})},
+  {id:'teshimau',mn:'第29課',stamp:'了',title:'〜ています（狀態）・〜てしまいました',sub:'まどが あいています、わすれてしまいました',build:()=>buildGrammar({
+    sents:[S_('窓{まど} が 開{あ}いて います','窗戶開著。'),S_('電気{でんき} が ついて います','燈開著。'),S_('この いす は 壊{こわ}れて います','這張椅子壞了。'),S_('電車{でんしゃ} に 傘{かさ} を 忘{わす}れて しまいました|傘{かさ} を 電車{でんしゃ} に 忘{わす}れて しまいました','把傘忘在電車上了。'),S_('宿題{しゅくだい} は もう やって しまいました','作業已經做完了。')],
+    fills:[F_('ドアが ','閉{し}まって','います。','閉{し}まって 閉{し}めて 閉{し}まして 閉{し}めって','門關著。'),F_('財布{さいふ}を 落{お}として','しまいました','。','しまいました おきました あります ください','把錢包弄丟了（很懊惱）。'),F_('この ケーキ、全部{ぜんぶ} 食{た}べて','しまいました','。','しまいました います あります ください','這個蛋糕全部吃完了。'),F_('窓{まど}','が','開{あ}いて います。','が を で に','窗戶開著。')],
+    vocab:V(`開いて|あいて|開著（自動詞）
+      壊れて|こわれて|壞掉
+      忘れて|わすれて|忘記
+      落として|おとして|弄掉
+      電気|でんき|電燈
+      全部|ぜんぶ|全部`)})},
+  {id:'tearu',mn:'第30課',stamp:'備',title:'〜てあります・〜ておきます',sub:'（有人）放好了、事先準備好',build:()=>buildGrammar({
+    sents:[S_('壁{かべ} に カレンダー が 掛{か}けて あります|カレンダー が 壁{かべ} に 掛{か}けて あります','牆上掛著月曆。'),S_('机{つくえ} の 上{うえ} に メモ が 置{お}いて あります|メモ が 机{つくえ} の 上{うえ} に 置{お}いて あります','桌上放著一張紙條。'),S_('旅行{りょこう} の 前{まえ} に ホテル を 予約{よやく} して おきます|ホテル を 旅行{りょこう} の 前{まえ} に 予約{よやく} して おきます','旅行前先訂好飯店。'),S_('パーティー の 前{まえ} に ビール を 買{か}って おきます|ビール を パーティー の 前{まえ} に 買{か}って おきます','派對前先買好啤酒。'),S_('まだ 雨{あめ} が 降{ふ}って います','還在下雨。')],
+    fills:[F_('窓{まど}が 開{あ}けて','あります','。','あります います おきます しまいます','窗戶（有人刻意）開著。'),F_('授業{じゅぎょう}の 前{まえ}に 読{よ}んで','おきます','。','おきます あります います あいます','上課前先讀好。'),F_('壁{かべ}に 絵{え}','が','掛{か}けて あります。','が を に で','牆上掛著畫。'),F_('使{つか}った お皿{さら}は ','洗{あら}って','おいて ください。','洗{あら}って 洗{あら}い 洗{あら}う 洗{あら}った','用過的盤子請先洗好。')],
+    vocab:V(`壁|かべ|牆壁
+      置いて|おいて|放（て形）
+      予約|よやく|預約
+      掛けて|かけて|掛（て形）
+      降って|ふって|（雨）下著
+      絵|え|畫`)})}]});
+SECTIONS.push({id:'n4b',lv:'N4',name:'文法・第31～35課',desc:'意向形、建議、命令、條件形',lessons:[
+  {id:'ikou',mn:'第31課',stamp:'意',title:'意向形・〜つもりです・〜予定です',sub:'打算～、預定～、～吧',build:()=>buildGrammar({
+    sents:[S_('週末{しゅうまつ} 海{うみ} へ 行{い}こう と 思{おも}って います','週末打算去海邊。'),S_('来年{らいねん} 日本{にほん} へ 留学{りゅうがく} する つもり です','打算明年去日本留學。'),S_('今夜{こんや} は 早{はや}く 寝{ね}よう','今晚早點睡吧。'),S_('明日{あした} は 出{で}かけない つもり です','明天不打算出門。'),S_('会議{かいぎ} は 3時{さんじ} に 終{お}わる 予定{よてい} です','會議預定三點結束。')],
+    fills:[F_('将来{しょうらい}、自分{じぶん}の 店{みせ}を ','持{も}とう','と 思{おも}って います。','持{も}とう 持{も}ちよう 持{も}つよう 持{も}てよう','將來打算開自己的店。'),F_('夏休{なつやす}みに 国{くに}へ 帰{かえ}る','つもり','です。','つもり ため そう よう','暑假打算回國。'),F_('もう 遅{おそ}いから、そろそろ 寝{ね}','よう','。','よう ろう ろ ます','已經很晚了，差不多該睡了吧。'),F_('出張{しゅっちょう}は 来週{らいしゅう}の ','予定{よてい}','です。','予定{よてい} つもり 思{おも}う よう','出差預定在下週。')],
+    vocab:V(`思う|おもう|想、認為
+      つもり|つもり|打算
+      予定|よてい|預定
+      将来|しょうらい|將來
+      留学|りゅうがく|留學
+      今夜|こんや|今晚`)})},
+  {id:'houga',mn:'第32課',stamp:'勸',title:'〜ほうがいい・〜でしょう・〜かもしれません',sub:'給建議、推測',build:()=>buildGrammar({
+    sents:[S_('毎日{まいにち} 運動{うんどう} した ほう が いい です','每天運動比較好。'),S_('あまり 無理{むり} を しない ほう が いい です よ','最好不要太勉強喔。'),S_('明日{あした} は 雨{あめ} が 降{ふ}る でしょう','明天大概會下雨。'),S_('約束{やくそく} の 時間{じかん} に 間{ま}に合{あ}わない かも しれません','可能趕不上約定的時間。'),S_('彼{かれ} は もう 帰{かえ}った かも しれません','他可能已經回去了。')],
+    fills:[F_('熱{ねつ}が あるなら、病院{びょういん}へ 行{い}った','ほうが','いいですよ。','ほうが ことが ために まで','發燒的話最好去醫院喔。'),F_('たばこは 吸{す}わ','ない','ほうが いいです。','ない なかった ないで なく','最好不要抽菸。'),F_('明日{あした}は 晴{は}れる','でしょう','。','でしょう ほうが つもり ように','明天大概會放晴。'),F_('もしかしたら 試験{しけん}に 落{お}ちる','かも','しれません。','かも ほう でしょう はず','說不定考試會落榜。')],
+    vocab:V(`運動|うんどう|運動
+      無理|むり|勉強、硬撐
+      約束|やくそく|約定
+      熱|ねつ|發燒
+      晴れる|はれる|放晴
+      試験|しけん|考試`)})},
+  {id:'meirei',mn:'第33課',stamp:'令',title:'命令形・禁止形・〜と言っていました',sub:'～！、不准～、他說～',build:()=>buildGrammar({
+    sents:[S_('早{はや}く 逃{に}げろ','快逃！'),S_('ここ に 車{くるま} を 止{と}める な|車{くるま} を ここ に 止{と}める な','不准在這裡停車。'),S_('あの 漢字{かんじ} は 何{なん} と 読{よ}みます か','那個漢字怎麼唸？'),S_('「立入禁止{たちいりきんし}」 は 入{はい}る な と いう 意味{いみ} です','「立入禁止」是禁止進入的意思。'),S_('田中{たなか}さん が 明日{あした} 休{やす}む と 言{い}って いました','田中先生說他明天請假。')],
+    fills:[F_('危{あぶ}ない！ 止{と}ま','れ','！','れ る ろ な','危險！停下來！'),F_('この ボタンに 触{さわ}る','な','！','な よ か ね','不准碰這個按鈕！'),F_('この 字{じ}は 何{なん}','と','読{よ}みますか。','と を に が','這個字怎麼唸？'),F_('部長{ぶちょう}は 会議{かいぎ}に 遅{おく}れる','と','言{い}って いました。','と を で に','部長說他開會會遲到。'),F_('頑張{がんば}','れ','！','れ ろ え な','加油！')],
+    vocab:V(`逃げる|にげる|逃跑
+      止める|とめる|停（車）
+      意味|いみ|意思
+      立入禁止|たちいりきんし|禁止進入
+      触る|さわる|碰、摸
+      頑張る|がんばる|努力、加油`)})},
+  {id:'toori',mn:'第34課',stamp:'照',title:'〜とおりに・〜たあとで・〜て／〜ないで',sub:'照著～、～之後、帶著／不～就',build:()=>buildGrammar({
+    sents:[S_('私{わたし} が 言{い}う とおり に 書{か}いて ください','請照我說的寫。'),S_('説明書{せつめいしょ} の とおり に 組{く}み立{た}てました','照說明書組裝了。'),S_('仕事{しごと} が 終{お}わった あと で 飲{の}みに 行{い}きます','工作結束後去喝酒。'),S_('傘{かさ} を 持{も}って 出{で}かけます','帶傘出門。'),S_('朝{あさ}ご飯{はん} を 食{た}べないで 会社{かいしゃ} へ 行{い}きました','沒吃早餐就去公司了。')],
+    fills:[F_('先生{せんせい}が やった','とおりに','やって ください。','とおりに あとで ために ように','請照老師做的方式做。'),F_('食事{しょくじ}の','あとで','散歩{さんぽ}します。','あとで あとに まえで とおり','吃完飯後散步。'),F_('砂糖{さとう}を 入{い}れ','ないで','コーヒーを 飲{の}みます。','ないで なくて なかった ない','咖啡不加糖喝。'),F_('歯{は}を 磨{みが}いた','あと','で 寝{ね}ます。','あと まえ とおり ため','刷完牙再睡覺。')],
+    vocab:V(`説明書|せつめいしょ|說明書
+      組み立てる|くみたてる|組裝
+      食事|しょくじ|用餐
+      砂糖|さとう|砂糖
+      磨く|みがく|刷、擦亮
+      傘|かさ|傘`)})},
+  {id:'jouken',mn:'第35課',stamp:'如',title:'條件形〜ば・〜なら',sub:'如果～就～、要是～的話',build:()=>buildGrammar({
+    sents:[S_('ボタン を 押{お}せば 切符{きっぷ} が 出{で}ます','按下按鈕就會出票。'),S_('安{やす}ければ 買{か}います','便宜的話就買。'),S_('天気{てんき} が よければ 山{やま} が 見{み}えます','天氣好的話看得到山。'),S_('北海道{ほっかいどう} へ 行{い}く なら 冬{ふゆ} が いい です','要去北海道的話冬天比較好。'),S_('時間{じかん} が なければ タクシー で 行{い}きましょう','沒時間的話就搭計程車去吧。')],
+    fills:[F_('急{いそ}','げば','間{ま}に合{あ}います。','げば けば がば ぎば','趕快的話就來得及。'),F_('もっと 安{やす}','ければ','買{か}います。','ければ いれば くれば かれば','再便宜一點的話就買。'),F_('暇{ひま}','なら','遊{あそ}びに 来{き}て ください。','なら ければ ば れば','有空的話請來玩。'),F_('この 薬{くすり}を 飲{の}','めば','治{なお}りますよ。','めば まば みば むば','吃了這個藥就會好喔。')],
+    vocab:V(`押す|おす|按、推
+      切符|きっぷ|車票
+      北海道|ほっかいどう|北海道
+      急ぐ|いそぐ|趕快
+      薬|くすり|藥
+      治る|なおる|（病）好`)})}]});
+SECTIONS.push({id:'n4c',lv:'N4',name:'文法・第36～40課',desc:'ように、被動形、の、原因、かどうか',lessons:[
+  {id:'youni',mn:'第36課',stamp:'為',title:'〜ように・〜ようになります・〜ようにします',sub:'為了能～、變得會～、盡量～',build:()=>buildGrammar({
+    sents:[S_('忘{わす}れない ように メモ を します','為了不忘記而做筆記。'),S_('日本語{にほんご} が 話{はな}せる ように なりました','變得會說日文了。'),S_('毎日{まいにち} 野菜{やさい} を 食{た}べる ように して います','盡量每天吃蔬菜。'),S_('よく 見{み}える ように 前{まえ} に 座{すわ}ります','為了看清楚坐在前面。'),S_('やっと 自転車{じてんしゃ} に 乗{の}れる ように なりました','終於會騎腳踏車了。')],
+    fills:[F_('風邪{かぜ}を ひかない','ように','気{き}を つけて ください。','ように ために そうに ほうが','請小心別感冒。'),F_('漢字{かんじ}が 読{よ}める','ように','なりました。','ように ために とおり ことに','變得看得懂漢字了。'),F_('できるだけ 歩{ある}く ように','して','います。','して なって なり し','盡量多走路。'),F_('遅刻{ちこく}し','ない','ように 早{はや}く 起{お}きます。','ない ます た て','為了不遲到早點起床。')],
+    vocab:V(`忘れる|わすれる|忘記
+      野菜|やさい|蔬菜
+      座る|すわる|坐
+      自転車|じてんしゃ|腳踏車
+      風邪|かぜ|感冒
+      遅刻|ちこく|遲到`)})},
+  {id:'ukemi',mn:'第37課',stamp:'被',title:'被動形（受身形）',sub:'被～、（東西）被做成～',build:()=>buildGrammar({
+    sents:[S_('先生{せんせい} に 褒{ほ}められました','被老師稱讚了。'),S_('電車{でんしゃ} で 足{あし} を 踏{ふ}まれました','在電車上被踩到腳。'),S_('弟{おとうと} に ケーキ を 食{た}べられました|ケーキ を 弟{おとうと} に 食{た}べられました','蛋糕被弟弟吃掉了。'),S_('この お寺{てら} は 600年{ろっぴゃくねん} 前{まえ} に 建{た}てられました','這座寺廟建於六百年前。'),S_('この 小説{しょうせつ} は 世界中{せかいじゅう} で 読{よ}まれて います','這本小說在全世界都有人讀。')],
+    fills:[F_('母{はは}に 叱{しか}','られました','。','られました れました せました させました','被媽媽罵了。'),F_('泥棒{どろぼう}に お金{かね}を 盗{ぬす}','まれました','。','まれました められました ませました みられました','錢被小偷偷了。'),F_('会議{かいぎ}は 3階{さんがい}で 行{おこな}','われます','。','われます いられます えます あれます','會議在三樓舉行。'),F_('部長{ぶちょう}','に','仕事{しごと}を 頼{たの}まれました。','に を で が','被部長拜託了工作。')],
+    vocab:V(`褒める|ほめる|稱讚
+      踏む|ふむ|踩
+      叱る|しかる|責罵
+      盗む|ぬすむ|偷
+      建てる|たてる|建造
+      小説|しょうせつ|小說`)})},
+  {id:'nominal',mn:'第38課',stamp:'の',title:'〜のは・〜のが・〜のを',sub:'把動作變成名詞：～這件事',build:()=>buildGrammar({
+    sents:[S_('絵{え} を 描{か}く の が 好{す}き です','我喜歡畫畫。'),S_('一人{ひとり} で 旅行{りょこう} する の は 楽{たの}しい です','一個人旅行很開心。'),S_('電気{でんき} を 消{け}す の を 忘{わす}れました','忘了關燈。'),S_('彼{かれ} が 結婚{けっこん} した の を 知{し}って います か','你知道他結婚了嗎？'),S_('私{わたし} が 生{う}まれた の は 台北{たいぺい} です','我出生的地方是台北。')],
+    fills:[F_('漢字{かんじ}を 覚{おぼ}える','のは','大変{たいへん}です。','のは のを のに ので','記漢字很辛苦。'),F_('宿題{しゅくだい}を 出{だ}す','のを','忘{わす}れました。','のを のは のが ので','忘了交作業。'),F_('料理{りょうり}を 作{つく}る','のが','好{す}きです。','のが のを ので のに','喜歡做菜。'),F_('日曜日{にちようび}に 映画{えいが}を 見{み}る','のは','楽{たの}しいです。','のは のを ので のに','星期天看電影很開心。')],
+    vocab:V(`描く|かく|畫
+      旅行|りょこう|旅行
+      消す|けす|關掉
+      結婚|けっこん|結婚
+      覚える|おぼえる|記住
+      宿題|しゅくだい|作業`)})},
+  {id:'riyuu',mn:'第39課',stamp:'因',title:'〜て（原因）・〜で・〜ので',sub:'因為～所以～',build:()=>buildGrammar({
+    sents:[S_('ニュース を 聞{き}いて びっくり しました','聽到新聞嚇了一跳。'),S_('家族{かぞく} に 会{あ}えなくて 寂{さび}しい です','見不到家人很寂寞。'),S_('地震{じしん} で 電車{でんしゃ} が 止{と}まりました','因為地震電車停了。'),S_('用事{ようじ} が ある ので お先{さき} に 失礼{しつれい} します','因為有事，先告辭了。'),S_('この 問題{もんだい} は 複雑{ふくざつ} で よく 分{わ}かりません','這個問題太複雜了不太懂。')],
+    fills:[F_('試験{しけん}に 合格{ごうかく}し','て','安心{あんしん}しました。','て た ので から','考試及格，放心了。'),F_('台風{たいふう}','で','学校{がっこう}が 休{やす}みに なりました。','で に を が','因為颱風學校停課了。'),F_('頭{あたま}が 痛{いた}い','ので','、今日{きょう}は 休{やす}みます。','ので のに ために ように','因為頭痛，今天請假。'),F_('話{はなし}が 難{むずか}し','くて','分{わ}かりませんでした。','くて いて かって くで','內容太難，聽不懂。')],
+    vocab:V(`寂しい|さびしい|寂寞
+      地震|じしん|地震
+      用事|ようじ|（要辦的）事
+      複雑|ふくざつ|複雜
+      合格|ごうかく|及格、考上
+      台風|たいふう|颱風`)})},
+  {id:'kadouka',mn:'第40課',stamp:'否',title:'〜か・〜かどうか・〜てみます',sub:'是不是～、試著～',build:()=>buildGrammar({
+    sents:[S_('会議{かいぎ} が 何時{なんじ} に 終{お}わる か 分{わ}かりません','不知道會議幾點結束。'),S_('忘年会{ぼうねんかい} に 行{い}く か どうか まだ 決{き}めて いません','還沒決定要不要去尾牙。'),S_('この 靴{くつ} を 履{は}いて みて も いい です か','可以試穿這雙鞋嗎？'),S_('間違{まちが}い が ない か どうか 確{たし}かめて ください','請確認有沒有錯誤。'),S_('日本{にほん} の 料理{りょうり} を 作{つく}って みました','試著做了日本料理。')],
+    fills:[F_('誰{だれ}が 来{く}る','か','知{し}って いますか。','か かどうか の が','你知道誰會來嗎？'),F_('答{こた}えが 正{ただ}しい','かどうか','分{わ}かりません。','かどうか か が ので','不知道答案對不對。'),F_('一度{いちど} 着{き}て','みます','。','みます みえます みせます みられます','穿一次看看。'),F_('駅{えき}まで どのくらい かかる','か','調{しら}べて ください。','か を が と','請查一下到車站要多久。')],
+    vocab:V(`忘年会|ぼうねんかい|尾牙、年終聚會
+      決める|きめる|決定
+      履く|はく|穿（鞋、褲）
+      確かめる|たしかめる|確認
+      間違い|まちがい|錯誤
+      調べる|しらべる|查`)})}]});
+SECTIONS.push({id:'n4d',lv:'N4',name:'文法・第41～45課',desc:'授受敬語、ために、そうです、すぎます、場合',lessons:[
+  {id:'jujyu',mn:'第41課',stamp:'授',title:'いただきます・くださいます・やります',sub:'對長輩、晚輩的給與收',build:()=>buildGrammar({
+    sents:[S_('先生{せんせい} に 辞書{じしょ} を いただきました|辞書{じしょ} を 先生{せんせい} に いただきました','從老師那收到了辭典。'),S_('部長{ぶちょう} が お土産{みやげ} を くださいました','部長給了我伴手禮。'),S_('毎朝{まいあさ} 犬{いぬ} に えさ を やります','每天早上餵狗。'),S_('先生{せんせい} に 作文{さくぶん} を 直{なお}して いただきました','請老師修改了作文。'),S_('息子{むすこ} に 絵本{えほん} を 読{よ}んで やりました','讀繪本給兒子聽了。')],
+    fills:[F_('私{わたし}は 社長{しゃちょう}に 本{ほん}を','いただきました','。','いただきました くださいました くれました やりました','我從社長那裡收到了書。'),F_('先生{せんせい}が 写真{しゃしん}を 送{おく}って','くださいました','。','くださいました いただきました やりました さしあげました','老師寄了照片給我。'),F_('花{はな}に 水{みず}を','やりました','。','やりました くださいました いただきました くれました','給花澆了水。'),F_('先生{せんせい}','に','漢字{かんじ}を 教{おし}えて いただきました。','に が で を','請老師教了我漢字。')],
+    vocab:V(`辞書|じしょ|辭典
+      お土産|おみやげ|伴手禮
+      作文|さくぶん|作文
+      直す|なおす|修改
+      息子|むすこ|兒子
+      絵本|えほん|繪本`)})},
+  {id:'tameni',mn:'第42課',stamp:'目',title:'〜ために・〜のに（用途）',sub:'為了～、用來～',build:()=>buildGrammar({
+    sents:[S_('家{いえ} を 買{か}う ために 貯金{ちょきん} して います','為了買房子在存錢。'),S_('健康{けんこう} の ために 毎朝{まいあさ} 走{はし}って います','為了健康每天早上跑步。'),S_('この はさみ は 花{はな} を 切{き}る のに 使{つか}います','這把剪刀是用來剪花的。'),S_('この かばん は 旅行{りょこう} に 便利{べんり} です','這個包包旅行很方便。'),S_('引{ひ}っ越{こ}し に 10万円{じゅうまんえん} かかりました','搬家花了十萬日圓。')],
+    fills:[F_('留学{りゅうがく}の','ために','アルバイトを して います。','ために のに ように そうに','為了留學在打工。'),F_('日本{にほん}の 大学{だいがく}に 入{はい}る','ために','勉強{べんきょう}して います。','ために ように のに そうに','為了進日本的大學在讀書。'),F_('この 辞書{じしょ}は 漢字{かんじ}を 調{しら}べる','のに','便利{べんり}です。','のに ために ので から','這本辭典查漢字很方便。'),F_('この 部屋{へや}は 会議{かいぎ}','に','使{つか}います。','に で を が','這個房間用來開會。')],
+    vocab:V(`貯金|ちょきん|存錢
+      健康|けんこう|健康
+      便利|べんり|方便
+      引っ越し|ひっこし|搬家
+      留学|りゅうがく|留學
+      調べる|しらべる|查`)})},
+  {id:'sou',mn:'第43課',stamp:'樣',title:'〜そうです（看起來）・〜てきます',sub:'好像要～、看起來～、去～就回來',build:()=>buildGrammar({
+    sents:[S_('今{いま}にも 雨{あめ} が 降{ふ}り そう です','眼看就要下雨了。'),S_('この ケーキ は おいし そう です ね','這個蛋糕看起來很好吃呢。'),S_('彼{かれ} は 元気{げんき} そう です','他看起來很有精神。'),S_('荷物{にもつ} が 落{お}ち そう です よ','行李好像要掉下來了喔。'),S_('ちょっと 飲{の}み物{もの} を 買{か}って きます','我去買個飲料就回來。')],
+    fills:[F_('暇{ひま}','そう','ですね。','そう だそう なそう よう','看起來很閒呢。'),F_('この 料理{りょうり}は 辛{から}','そう','です。','そう いそう くそう かった','這道菜看起來很辣。'),F_('この 本{ほん}は','よさ','そうですね。','よさ いい よ いさ','這本書看起來不錯呢。'),F_('いい 天気{てんき}だから、洗濯物{せんたくもの}が すぐ 乾{かわ}き','そう','です。','そう ます た そうな','天氣很好，衣服好像很快就會乾。'),F_('ちょっと 郵便局{ゆうびんきょく}へ 行{い}って','きます','。','きます きました くる こない','我去一下郵局就回來。')],
+    vocab:V(`今にも|いまにも|眼看就要
+      元気|げんき|有精神
+      荷物|にもつ|行李
+      落ちる|おちる|掉落
+      辛い|からい|辣
+      乾く|かわく|變乾`)})},
+  {id:'sugiru',mn:'第44課',stamp:'過',title:'〜すぎます・〜やすい／〜にくい・〜く／にします',sub:'太～、容易／不容易～、把～弄成',build:()=>buildGrammar({
+    sents:[S_('昨日{きのう} お酒{さけ} を 飲{の}み すぎました','昨天酒喝太多了。'),S_('この 問題{もんだい} は 難{むずか}し すぎます','這題太難了。'),S_('この ペン は 書{か}き やすい です','這枝筆很好寫。'),S_('雪{ゆき} の 日{ひ} は 道{みち} が 滑{すべ}り やすい です','下雪天路很容易滑。'),S_('音{おと} を 小{ちい}さく して ください','請把聲音調小。')],
+    fills:[F_('この 靴{くつ}は 大{おお}き','すぎます','。','すぎます やすい にくい そう','這雙鞋太大了。'),F_('この 薬{くすり}は 苦{にが}くて 飲{の}み','にくい','です。','にくい やすい すぎ たい','這個藥很苦，很難吞。'),F_('テレビの 音{おと}を 小{ちい}さ','く','して ください。','く に な い','請把電視聲音調小。'),F_('部屋{へや}を きれい','に','して ください。','に く な で','請把房間弄乾淨。')],
+    vocab:V(`難しい|むずかしい|難
+      滑る|すべる|滑
+      苦い|にがい|苦
+      音|おと|聲音
+      雪|ゆき|雪
+      問題|もんだい|問題`)})},
+  {id:'baai',mn:'第45課',stamp:'場',title:'〜場合は・〜のに（明明）',sub:'～的時候、明明～卻～',build:()=>buildGrammar({
+    sents:[S_('火事{かじ} の 場合{ばあい} は 119番{ひゃくじゅうきゅうばん} に 電話{でんわ} して ください','發生火災時請打 119。'),S_('遅{おく}れる 場合{ばあい} は 連絡{れんらく} して ください','要遲到的時候請聯絡。'),S_('約束{やくそく} を した のに 彼{かれ} は 来{き}ませんでした','明明約好了，他卻沒來。'),S_('日曜日{にちようび} な のに 会社{かいしゃ} へ 行{い}きます','明明是星期天卻要去公司。'),S_('一生懸命{いっしょうけんめい} 練習{れんしゅう} した のに 負{ま}けました','明明拚命練習了，卻輸了。')],
+    fills:[F_('雨{あめ}の','場合{ばあい}','は、試合{しあい}は 中止{ちゅうし}です。','場合{ばあい} ため のに ので','下雨的話比賽取消。'),F_('高{たか}い お金{かね}を 払{はら}った','のに','、すぐ 壊{こわ}れました。','のに ので ために から','明明花了很多錢，卻馬上壞了。'),F_('日曜日{にちようび}','な','のに 仕事{しごと}です。','な だ の に','明明是星期天卻要工作。'),F_('間{ま}に合{あ}わない','場合{ばあい}','は、先{さき}に 行{い}って ください。','場合{ばあい} のに ので ように','來不及的話請先走。')],
+    vocab:V(`火事|かじ|火災
+      場合|ばあい|～的時候
+      連絡|れんらく|聯絡
+      一生懸命|いっしょうけんめい|拚命
+      負ける|まける|輸
+      中止|ちゅうし|取消、中止`)})}]});
+SECTIONS.push({id:'n4e',lv:'N4',name:'文法・第46～50課',desc:'ところ、傳聞、使役、尊敬語、謙讓語',lessons:[
+  {id:'tokoro',mn:'第46課',stamp:'剛',title:'〜ところです・〜たばかりです・〜はずです',sub:'正要／正在／剛～、才剛～、應該～',build:()=>buildGrammar({
+    sents:[S_('今{いま} から 晩{ばん}ご飯{はん} を 食{た}べる ところ です','現在正要吃晚餐。'),S_('今{いま} 宿題{しゅくだい} を して いる ところ です','現在正在寫作業。'),S_('たった今{いま} 駅{えき} に 着{つ}いた ところ です','剛剛才到車站。'),S_('先月{せんげつ} 日本{にほん} に 来{き}た ばかり です','上個月才剛來日本。'),S_('彼{かれ} は 今日{きょう} 来{く}る はず です','他今天應該會來。')],
+    fills:[F_('これから 出{で}かける','ところ','です。','ところ ばかり とおり ため','現在正要出門。'),F_('この パソコンは 先週{せんしゅう} 買{か}った','ばかり','なのに、もう 壊{こわ}れました。','ばかり ところ はず よう','這台電腦上週才剛買，卻已經壞了。'),F_('荷物{にもつ}は 明日{あした} 届{とど}く','はず','です。','はず ところ ばかり ため','包裹應該明天會到。'),F_('今{いま}、会議{かいぎ}を して','いる','ところです。','いる いた ある おく','現在正在開會。')],
+    vocab:V(`晩ご飯|ばんごはん|晚餐
+      宿題|しゅくだい|作業
+      着く|つく|抵達
+      先月|せんげつ|上個月
+      届く|とどく|送達
+      壊れる|こわれる|壞掉`)})},
+  {id:'densou',mn:'第47課',stamp:'聞',title:'〜そうです（聽說）・〜ようです',sub:'聽說～、好像～',build:()=>buildGrammar({
+    sents:[S_('天気予報{てんきよほう} に よると 明日{あした} は 雪{ゆき} だ そう です','根據天氣預報，明天會下雪。'),S_('田中{たなか}さん は 来月{らいげつ} 結婚{けっこん} する そう です','聽說田中先生下個月要結婚。'),S_('隣{となり} の 部屋{へや} に 誰{だれ} か いる よう です','隔壁房間好像有人。'),S_('事故{じこ} が あった よう です','好像發生事故了。'),S_('変{へん}な 音{おと} が します','有奇怪的聲音。')],
+    fills:[F_('ニュースに よると、昨日{きのう} 地震{じしん}が あった','そう','です。','そう よう はず ところ','根據新聞，聽說昨天有地震。'),F_('あの 店{みせ}は おいしい','そう','です。','そう よう はず ところ','聽說那家店很好吃。'),F_('あの 町{まち}は 静{しず}か','だ','そうです。','だ な の に','聽說那個城鎮很安靜。'),F_('人{ひと}が 大勢{おおぜい} 集{あつ}まって います。何{なに}か あった','よう','です。','よう ばかり はず ところ','聚集了好多人，好像發生了什麼事。')],
+    vocab:V(`天気予報|てんきよほう|天氣預報
+      結婚|けっこん|結婚
+      隣|となり|隔壁
+      事故|じこ|事故
+      変|へん|奇怪
+      音|おと|聲音`)})},
+  {id:'shieki',mn:'第48課',stamp:'使',title:'使役形',sub:'讓～做、叫～做、請讓我～',build:()=>buildGrammar({
+    sents:[S_('母{はは} は 子供{こども} に 野菜{やさい} を 食{た}べさせます','媽媽讓孩子吃蔬菜。'),S_('部長{ぶちょう} は 部下{ぶか} を 出張{しゅっちょう} させました','部長讓部下去出差。'),S_('娘{むすめ} に ピアノ を 習{なら}わせて います','讓女兒學鋼琴。'),S_('少{すこ}し 休{やす}ませて いただけません か','可以讓我休息一下嗎？'),S_('子供{こども} を 自由{じゆう} に 遊{あそ}ばせます','讓孩子自由地玩。')],
+    fills:[F_('息子{むすこ}に 部屋{へや}を 掃除{そうじ}','させます','。','させます されます します できます','讓兒子打掃房間。'),F_('子供{こども}に 本{ほん}を 読{よ}','ませます','。','ませます まれます めます みます','讓孩子讀書。'),F_('娘{むすめ}','を','買{か}い物{もの}に 行{い}かせました。','を に で が','讓女兒去買東西。'),F_('この 仕事{しごと}を 私{わたし}に やら','せて','いただけませんか。','せて れて して って','這份工作可以讓我來做嗎？')],
+    vocab:V(`野菜|やさい|蔬菜
+      部下|ぶか|部下
+      出張|しゅっちょう|出差
+      習う|ならう|學
+      自由|じゆう|自由
+      掃除|そうじ|打掃`)})},
+  {id:'sonkei',mn:'第49課',stamp:'尊',title:'尊敬語',sub:'抬高對方：いらっしゃる、お〜になる',build:()=>buildGrammar({
+    sents:[S_('社長{しゃちょう} は もう お帰{かえ}り に なりました','社長已經回去了。'),S_('先生{せんせい} は 何{なに} を 召{め}し上{あ}がります か','老師要吃什麼？'),S_('部長{ぶちょう} は 会議室{かいぎしつ} に いらっしゃいます','部長在會議室。'),S_('この 本{ほん} は 先生{せんせい} が 書{か}かれました','這本書是老師寫的。'),S_('どうぞ こちら に お座{すわ}り ください','請坐這邊。')],
+    fills:[F_('先生{せんせい}は 明日{あした} 何時{なんじ}に','いらっしゃいます','か。','いらっしゃいます まいります おります いたします','老師明天幾點來？'),F_('社長{しゃちょう}は 新聞{しんぶん}を お読{よ}み','に','なりました。','に を で が','社長看了報紙。'),F_('先生{せんせい}が そう','おっしゃいました','。','おっしゃいました もうしました まいりました いたしました','老師是那樣說的。'),F_('どうぞ お入{はい}り','ください','。','ください なります いたします します','請進。')],
+    vocab:V(`社長|しゃちょう|社長
+      召し上がる|めしあがる|吃、喝（尊敬語）
+      いらっしゃる|いらっしゃる|在、來、去（尊敬語）
+      おっしゃる|おっしゃる|說（尊敬語）
+      会議室|かいぎしつ|會議室
+      座る|すわる|坐`)})},
+  {id:'kenjou',mn:'第50課',stamp:'謙',title:'謙讓語',sub:'降低自己：まいる、お〜します',build:()=>buildGrammar({
+    sents:[S_('私{わたし} は 王{おう} と 申{もう}します','我姓王。'),S_('明日{あした} 御社{おんしゃ} へ 参{まい}ります','明天去拜訪貴公司。'),S_('お荷物{にもつ} を お持{も}ち します','我幫您拿行李。'),S_('駅{えき} まで お送{おく}り します','我送您到車站。'),S_('写真{しゃしん} を 拝見{はいけん} しました','看過您的照片了。')],
+    fills:[F_('初{はじ}めまして、林{りん}と','申{もう}します','。','申{もう}します おっしゃいます いらっしゃいます なさいます','初次見面，敝姓林。'),F_('私{わたし}が 会場{かいじょう}を ご案内{あんない}','します','。','します なります ください されます','由我為您帶路到會場。'),F_('お荷物{にもつ}を お持{も}ち','します','。','します なります ください になります','我幫您拿行李。'),F_('明日{あした}は 一日{いちにち} 会社{かいしゃ}に','おります','。','おります いらっしゃいます なさいます おっしゃいます','明天我整天都在公司。')],
+    vocab:V(`申す|もうす|說、叫做（謙讓語）
+      参る|まいる|去、來（謙讓語）
+      拝見|はいけん|看（謙讓語）
+      御社|おんしゃ|貴公司
+      荷物|にもつ|行李
+      案内|あんない|帶路`)})}]});
+SECTIONS.forEach(s=>{s.lv=s.lv||'N5'});
+const _n={};
+const LESSONS=SECTIONS.flatMap(s=>s.lessons.map(l=>({...l,sec:s.id,lv:s.lv,no:String(_n[s.lv]=(_n[s.lv]||0)+1).padStart(2,'0')})));
 LESSONS.forEach(l=>{CUR_BUILD=l.id;try{l.build()}catch(e){}});CUR_BUILD=null; /* 讓所有單字的讀音先登記到標音對照表 */
+/* ---------- 車站單字題：從單字庫（vocab-n5.js、vocab-n4.js）抽題 ----------
+   S.vocabSrc：'all'＝這一站那一課為止的單字；'learned'＝單字庫勾「學會」的字（少於 4 個就改用 all） */
+const LIB=Object.entries(window.VOCAB_SRC||{}).flatMap(([lv,txt])=>txt.split('\n').filter(x=>x.trim()&&x[0]!==' ').map(x=>{const [w,r,zh,,ls]=x.split('|');return {lv,w,r,zh,ls:+ls||0}}));
+let LIB_LEARNED={};
+function loadLibLearned(){try{LIB_LEARNED=(JSON.parse(localStorage.getItem('kotoba-vocab')||'{}').learned)||{}}catch(e){LIB_LEARNED={}}}
+loadLibLearned();
+let BUILD_LESSON=null;
+LESSONS.forEach(l=>{const b=l.build;l.build=()=>{const p=BUILD_LESSON;BUILD_LESSON=l;try{return b()}finally{BUILD_LESSON=p}}});
+function libPools(l){
+  const n=+((l.mn||'').match(/\d+/)||[0])[0];
+  const all=LIB.filter(w=>w.lv===l.lv&&w.ls>0&&w.ls<=n);
+  const learned=LIB.filter(w=>w.lv===l.lv&&LIB_LEARNED[w.lv+':'+w.w]);
+  return {all,learned};
+}
+function libVocab(fallback){
+  const l=BUILD_LESSON;if(!l||!l.mn||!LIB.length)return fallback;
+  const {all,learned}=libPools(l);
+  const pool=(typeof S!=='undefined'&&S.vocabSrc==='learned'&&learned.length>=4)?learned:all;
+  if(pool.length<4)return fallback;
+  return sample(pool,6).map(w=>w.lv==='N5'?{w:w.r,r:w.r,zh:w.zh}:{w:w.w,r:w.r,zh:w.zh});
+}
 
 /* ---------- 本站重點（文法站開始前的說明卡） ---------- */
+const T=(head,rows)=>`<div class="tip-scroll"><table class="tip-t"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const TIPS={
+ ndesu:`<p>「〜<b>んです</b>」：說明理由，或追問原因。</p><p>接法：普通型＋んです；な形容詞・名詞要加<b>な</b>（ひま<b>なん</b>です）。</p><p>「〜て<b>いただけませんか</b>」＝可以請您～嗎？（比〜てください更客氣）</p><p class="eg">どう したんですか。／あたまが いたいんです。</p>`,
+ kanou:`<p>可能形＝會～、能～。對象通常用「<b>が</b>」。</p>`+T(['類別','規則','例子'],[['第一類','u 段改 e 段＋る','よむ→よ<b>め</b>る'],['第二類','去る＋られる','たべる→たべ<b>られる</b>'],['第三類','特別記','する→<b>できる</b>、くる→<b>こられる</b>']])+`<p class="note">自然看到、聽到用「<b>みえます／きこえます</b>」。</p>`,
+ nagara:`<p>ます形去ます＋<b>ながら</b>＝一邊～一邊～（主要動作放後面）。</p><p>「〜て<b>います</b>」也可以表示習慣、職業：まいあさ ジョギングを して います。</p><p>普通型＋<b>し</b>＝又～又～（な形容詞・名詞用「だし」）。</p>`,
+ teshimau:`<p><b>が</b>＋自動詞て形＋います＝東西現在的<b>狀態</b>（まどが あいて います）。</p><p>〜て<b>しまいました</b>＝① 全部做完 ② 不小心、很遺憾。</p>`+T(['自動詞（が）','他動詞（を）'],[['あく','あける'],['しまる','しめる'],['つく','つける'],['こわれる','こわす']]),
+ tearu:`<p><b>が</b>＋他動詞て形＋<b>あります</b>＝有人刻意弄好、結果留著。</p><p>〜て<b>おきます</b>＝為了之後，事先做好。</p><p>「<b>まだ</b>〜ています」＝還在～。</p>`,
  desu:`<p>「A <b>は</b> B <b>です</b>」＝ A 是 B。</p><p>否定：把「です」換成「<b>じゃありません</b>」。</p><p class="eg">わたしは がくせいです。／わたしは にほんじん じゃありません。</p><p class="note">「は」當助詞時唸 <b>wa</b>。</p>`,
  kano:`<p>句尾加「<b>か</b>」就變成疑問句。</p><p>「A <b>の</b> B」＝ A 的 B。</p><p class="eg">これは なんですか。／わたしの ほんです。</p>`,
  kosoado:`<div class="tip-scroll"><table class="tip-t"><tr><th></th><th>こ（近我）</th><th>そ（近你）</th><th>あ（都遠）</th><th>ど（哪）</th></tr><tr><td>東西</td><td>これ</td><td>それ</td><td>あれ</td><td>どれ</td></tr><tr><td>＋名詞</td><td>この</td><td>その</td><td>あの</td><td>どの</td></tr><tr><td>地點</td><td>ここ</td><td>そこ</td><td>あそこ</td><td>どこ</td></tr></table></div>`,
@@ -984,11 +1315,82 @@ const TIPS={
  kara:`<p><b>から～まで</b>：從～到～（時間、地點）。</p><p><b>A より B の ほうが ～</b>：B 比 A 更～。</p><p><b>だけ</b>＝只有；<b>ぐらい</b>＝大約。</p><p>句尾 <b>ね</b>：找對方認同（いい てんきです<b>ね</b>）；<b>よ</b>：告訴對方不知道的事（おいしいです<b>よ</b>）。</p>`,
  ta:`<p>た形＝普通型的過去；第一類的規則跟て形一樣，把て換成た。</p><div class="tip-scroll"><table class="tip-t"><tr><th>丁寧型</th><th>普通型</th></tr><tr><td>たべます</td><td>たべる</td></tr><tr><td>たべません</td><td>たべない</td></tr><tr><td>たべました</td><td>たべ<b>た</b></td></tr><tr><td>たべませんでした</td><td>たべ<b>なかった</b></td></tr></table></div><p class="eg">かいて→かいた、のんで→のんだ、いって→いった、きて→きた</p>`
 };
+Object.assign(TIPS,{
+ ikou:`<p>意向形＝「～吧」（自己的決定、邀約的普通體）。</p>`+T(['類別','規則','例子'],[['第一類','u 段改 o 段＋う','いく→い<b>こう</b>、のむ→の<b>もう</b>'],['第二類','去る＋よう','たべる→たべ<b>よう</b>'],['第三類','特別記','する→<b>しよう</b>、くる→<b>こよう</b>']])+`<p>意向形＋<b>と思っています</b>＝打算～；辭書形／ない形＋<b>つもりです</b>＝打算（不）～；＋<b>予定です</b>＝預定～。</p>`,
+ houga:`<p>た形＋<b>ほうがいい</b>＝最好～；ない形＋ほうがいい＝最好不要～。</p><p>普通型＋<b>でしょう</b>＝大概～（把握較大）；＋<b>かもしれません</b>＝說不定～（把握較小）。</p><p class="note">な形容詞、名詞直接接：ひま<b>でしょう</b>、あめ<b>かもしれません</b>（不加だ）。</p>`,
+ meirei:`<p>命令形（男性、緊急、標語用）：</p>`+T(['類別','命令形','禁止形'],[['第一類','u→e：いく→い<b>け</b>','辭書形＋な：いく<b>な</b>'],['第二類','る→ろ：たべる→たべ<b>ろ</b>','たべる<b>な</b>'],['第三類','する→<b>しろ</b>、くる→<b>こい</b>','する<b>な</b>、くる<b>な</b>']])+`<p>「X は Y と読みます／という意味です」；轉述別人的話：「普通型＋<b>と言っていました</b>」。</p>`,
+ toori:`<p>V辭書形／た形＋<b>とおりに</b>、N＋<b>のとおりに</b>＝照著～。</p><p>V た形＋<b>あとで</b>、N＋<b>のあとで</b>＝～之後。</p><p>V1 て形＋V2＝帶著（保持狀態）做；V1 <b>ないで</b>＋V2＝不～就做。</p>`,
+ jouken:`<p>條件形〜ば＝如果～就～。</p>`+T(['類別','規則','例子'],[['第一類','u 段改 e 段＋ば','いく→い<b>けば</b>'],['第二類','去る＋れば','たべる→たべ<b>れば</b>'],['第三類','特別記','する→<b>すれば</b>、くる→<b>くれば</b>'],['い形容詞','去い＋ければ','やすい→やす<b>ければ</b>、いい→<b>よければ</b>'],['な形・名詞','＋なら','ひま<b>なら</b>、あめ<b>なら</b>']])+`<p class="note">〜<b>なら</b>也用在「接對方的話題給建議」：ほっかいどうへ いく<b>なら</b>、ふゆが いいです。</p>`,
+ youni:`<p>V辭書形／ない形＋<b>ように</b>＝為了（能）～（前面常是可能形、無意志動詞）。</p><p>〜<b>ようになります</b>＝（能力、習慣）變得～了。</p><p>〜<b>ようにしています</b>＝盡量（平常都）～。</p>`,
+ ukemi:`<p>被動形＝被～。做動作的人用「<b>に</b>」。</p>`+T(['類別','規則','例子'],[['第一類','u 段改 a 段＋れる','ふむ→ふ<b>まれる</b>、いう→い<b>われる</b>'],['第二類','去る＋られる','ほめる→ほめ<b>られる</b>'],['第三類','特別記','する→<b>される</b>、くる→<b>こられる</b>']])+`<p class="note">東西被做成、被舉行時，常不說是誰做的：かいぎは ３がいで おこなわれます。</p>`,
+ nominal:`<p>動詞普通型＋<b>の</b>＝把動作變成名詞（～這件事）。</p><p>〜<b>のは</b> 難しい／楽しい；〜<b>のが</b> 好き／上手；〜<b>のを</b> 忘れました／知っていますか。</p>`,
+ riyuu:`<p>表示原因（後面多是心情、無法控制的結果）：</p><p>V て形／い形容詞〜<b>くて</b>／な形容詞〜<b>で</b>：きいて びっくりしました。</p><p>N＋<b>で</b>：じしん<b>で</b> でんしゃが とまりました。</p><p>普通型＋<b>ので</b>＝因為～（比から柔和，な形・名詞用「<b>な</b>ので」）。</p>`,
+ kadouka:`<p>句子裡有疑問詞：普通型＋<b>か</b>（なんじに おわる<b>か</b> わかりません）。</p><p>沒有疑問詞：普通型＋<b>かどうか</b>（いく<b>かどうか</b> きめて いません）。</p><p>て形＋<b>みます</b>＝試著做做看。</p>`,
+ jujyu:`<p>對長輩的給與收要用敬語：</p>`+T(['普通','對長輩','意思'],[['もらう','<b>いただく</b>','（從長輩）收到'],['くれる','<b>くださる</b>','（長輩）給我'],['あげる','さしあげる','給長輩'],['あげる','<b>やる</b>','給晚輩、動植物']])+`<p class="note">て形＋いただく／くださる／やる＝請長輩幫我做／長輩為我做／為晚輩做。</p>`,
+ tameni:`<p>V辭書形／N の＋<b>ために</b>＝為了～（前面是自己能控制的動作）。</p><p>V辭書形＋<b>のに</b>／N＋<b>に</b>＝用來～（後面常接 使う、便利、かかる、要る）。</p>`,
+ sou:`<p>〜<b>そうです</b>（看起來、好像快要）：</p>`+T(['詞類','接法','例子'],[['動詞','ます形去ます','ふり<b>そう</b>'],['い形容詞','去い','おいし<b>そう</b>、いい→<b>よさそう</b>'],['な形容詞','直接接','ひま<b>そう</b>']])+`<p>て形＋<b>きます</b>＝去做～再回來：かって <b>きます</b>。</p>`,
+ sugiru:`<p>ます形去ます／い形去い／な形＋<b>すぎます</b>＝太～了。</p><p>ます形去ます＋<b>やすい</b>＝容易～；＋<b>にくい</b>＝不容易～。</p><p>い形〜<b>く</b>する、な形・名詞〜<b>に</b>する＝把～弄成～。</p>`,
+ baai:`<p>普通型／N の＋<b>場合は</b>＝萬一～的時候（な形用「な」）。</p><p>普通型＋<b>のに</b>＝明明～卻～（帶有不滿、意外）。な形・名詞用「<b>な</b>のに」。</p>`,
+ tokoro:`<p>V辭書形＋<b>ところです</b>＝正要～；Vている＋ところです＝正在～；Vた形＋ところです＝剛～完。</p><p>Vた形＋<b>ばかりです</b>＝才剛～不久（說話者覺得時間很短）。</p><p>普通型＋<b>はずです</b>＝（根據理由推斷）應該～。</p>`,
+ densou:`<p>普通型＋<b>そうです</b>＝聽說～（消息來源用「〜によると」）。な形・名詞要加「<b>だ</b>」：しずか<b>だ</b>そうです。</p><p>普通型＋<b>ようです</b>＝（根據看到聽到的）好像～。な形用「な」、名詞用「の」。</p><p>「音／におい／味が <b>します</b>」＝有～的聲音／味道。</p>`,
+ shieki:`<p>使役形＝讓～做、叫～做。</p>`+T(['類別','規則','例子'],[['第一類','u 段改 a 段＋せる','よむ→よ<b>ませる</b>、いく→い<b>かせる</b>'],['第二類','去る＋させる','たべる→たべ<b>させる</b>'],['第三類','特別記','する→<b>させる</b>、くる→<b>こさせる</b>']])+`<p class="note">他動詞：人<b>に</b> N を 使役；自動詞：人<b>を</b> 使役。〜<b>させていただけませんか</b>＝請讓我～。</p>`,
+ sonkei:`<p>尊敬語＝抬高對方的動作。</p>`+T(['普通','尊敬語'],[['いる・いく・くる','<b>いらっしゃる</b>'],['たべる・のむ','<b>めしあがる</b>'],['いう','<b>おっしゃる</b>'],['する','<b>なさる</b>'],['みる','<b>ごらんになる</b>']])+`<p>其他動詞：<b>お</b>＋ます形去ます＋<b>になる</b>（お<b>かえりになる</b>），或用被動形（かか<b>れる</b>）。請對方做：<b>お</b>〜<b>ください</b>。</p>`,
+ kenjou:`<p>謙讓語＝降低自己的動作，表示對對方的尊敬。</p>`+T(['普通','謙讓語'],[['いく・くる','<b>まいる</b>'],['いる','<b>おる</b>'],['いう','<b>もうす</b>'],['する','<b>いたす</b>'],['みる','<b>はいけんする</b>'],['たずねる・きく','<b>うかがう</b>']])+`<p>為對方做事：<b>お</b>＋ます形去ます＋<b>します</b>（お<b>もちします</b>）；漢語動詞用<b>ご</b>（ご<b>あんないします</b>）。</p>`
+});
 LESSONS.forEach(l=>{if(TIPS[l.id])l.tip=TIPS[l.id]});
 /* ---------- 重點講解（每個區間一頁教學） ---------- */
 /* 文法站內容：f＝公式、p＝說明、t＝表格（沒有就用本站重點的表）、ex＝例句［日文（空格分詞）, 中文］、bad＝常見錯誤［錯, 對, 原因］、tip＝小提醒 */
-const T=(head,rows)=>`<div class="tip-scroll"><table class="tip-t"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const T_unused=(head,rows)=>`<div class="tip-scroll"><table class="tip-t"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const GUIDE_G={
+ ndesu:{f:['普通型＋んです／〜ていただけませんか','說明理由／客氣地拜託'],p:[
+   '「〜んです」用來<b>說明情況或理由</b>，也用來<b>追問</b>對方背後的原因。口語用「んです」，書面用「のです」。',
+   '接法：動詞、い形容詞直接接普通型（いく<b>んです</b>、いたい<b>んです</b>）；な形容詞和名詞的現在肯定要加「<b>な</b>」（ひま<b>なんです</b>、びょうき<b>なんです</b>）。',
+   '問句「〜んですか」帶著「我看到某個狀況，想知道原因」的感覺：どう したんですか（怎麼了？）。',
+   '「〜んですが、〜ていただけませんか」是很常用的拜託句型：先說明情況，再客氣地請對方幫忙。',
+   '「〜ていただけませんか」比「〜てください」<b>更客氣</b>，對長輩、店員、陌生人都適合。'],
+  t:T(['','普通型','＋んです'],[['動詞','いく／いかない／いった','いく<b>んです</b>'],['い形容詞','いたい','いたい<b>んです</b>'],['な形容詞','ひまだ','ひま<b>なんです</b>'],['名詞','びょうきだ','びょうき<b>なんです</b>']]),
+  ex:[['どう した ん です か','怎麼了？'],['頭{あたま} が 痛{いた}い ん です','我頭痛。'],['明日{あした} は 用事{ようじ} が ある ん です','明天有事（所以…）。'],['日本語{にほんご} を 教{おし}えて いただけません か','可以請您教我日文嗎？'],['この 漢字{かんじ} の 読{よ}み方{かた} が 分{わ}からない ん です が、教{おし}えて いただけません か','我不懂這個漢字的讀法，可以請您教我嗎？']],
+  bad:[['ひま<b>だ</b>んです','ひま<b>な</b>んです','な形容詞、名詞接んです，要把「だ」改成「な」。'],['（對老師）おしえて<b>ください</b>。','おしえて<b>いただけませんか</b>。','對長輩拜託時，いただけませんか更有禮貌。'],['每句都加んです','只在說明理由、追問原因時用','一直用んです會聽起來像在找藉口或太強勢。']],
+  tip:'聽到「どうしたんですか」，回答也用「〜んです」說明原因。'},
+ kanou:{f:['可能形／N が 可能形','會～、能～'],p:[
+   '可能形表示「<b>有能力做</b>」或「<b>在某個情況下可以做</b>」。',
+   '原本用「を」的對象，可能形時通常改用「<b>が</b>」：にほんご<b>を</b> はなします → にほんご<b>が</b> はなせます。',
+   '可能形本身是<b>第二類動詞</b>，否定、過去照第二類變：はなせ<b>ません</b>、はなせ<b>ました</b>、はなせ<b>ない</b>。',
+   '「<b>みえます／きこえます</b>」＝自然看得到、聽得到；「<b>みられます／きけます</b>」＝有機會看、能去聽：ここから ふじさんが <b>みえます</b>。／こんばんは テレビで サッカーが <b>みられます</b>。',
+   '「する」的可能形是「できる」，也可以直接說「名詞＋が できます」：テニス<b>が できます</b>。'],
+  t:T(['類別','規則','例子'],[['第一類','u 段改 e 段＋る','かく→か<b>け</b>る、はなす→はな<b>せ</b>る、いく→い<b>け</b>る'],['第二類','去る＋られる','たべる→たべ<b>られる</b>、みる→み<b>られる</b>'],['第三類','特別記','する→<b>できる</b>、くる→<b>こられる</b>']]),
+  ex:[['私{わたし} は 漢字{かんじ} が 読{よ}めます','我會讀漢字。'],['日本語{にほんご} が 少{すこ}し 話{はな}せます','我會說一點日文。'],['明日{あした} は 来{こ}られません','明天沒辦法來。'],['窓{まど} から 海{うみ} が 見{み}えます','從窗戶看得到海。'],['ここ で カード が 使{つか}えます か','這裡可以用信用卡嗎？']],
+  bad:[['にほんご<b>を</b> はなせます','にほんご<b>が</b> はなせます','可能形的對象通常用「が」。'],['たべ<b>れる</b>','たべ<b>られる</b>','「たべれる」是口語的省略說法，考試要寫たべられる。'],['ここから うみが <b>みられます</b>','ここから うみが <b>みえます</b>','自然映入眼簾用みえます。']],
+  tip:'先把第一類「u → e」練熟：かく→かける、よむ→よめる、およぐ→およげる。'},
+ nagara:{f:['ます形去ます＋ながら／普通型＋し','一邊～一邊～／又～又～'],p:[
+   '「V1<b>ながら</b> V2」：同一個人<b>同時</b>做兩件事，主要的動作放在後面（V2）。',
+   '接法：ます形去掉ます＋ながら：きき<b>ます</b> → きき<b>ながら</b>、たべ<b>ます</b> → たべ<b>ながら</b>。',
+   '也可以表示一段時間裡同時進行：アルバイトを し<b>ながら</b> だいがくに かよって います（一邊打工一邊上大學）。',
+   '「〜て います」除了「正在做」，也表示<b>習慣</b>或<b>職業、身分</b>：まいあさ ジョギングを して います／ぎんこうに つとめて います。',
+   '「〜<b>し</b>、〜<b>し</b>」：列舉兩個以上的理由或特點，有「而且」的感覺。接普通型：やすい<b>し</b>；な形容詞、名詞用「だ」：しずか<b>だし</b>。'],
+  t:T(['ます形','＋ながら'],[['ききます','き<b>きながら</b>'],['のみます','の<b>みながら</b>'],['たべます','たべ<b>ながら</b>'],['します','し<b>ながら</b>']]),
+  ex:[['音楽{おんがく} を 聞{き}きながら 勉強{べんきょう} します','一邊聽音樂一邊讀書。'],['テレビ を 見{み}ながら ご飯{はん} を 食{た}べます','一邊看電視一邊吃飯。'],['毎朝{まいあさ} ジョギング を して います','每天早上都慢跑。'],['この 店{みせ} は 安{やす}い し、おいしい です','這家店又便宜又好吃。'],['銀行{ぎんこう} に 勤{つと}めて います','在銀行工作。']],
+  bad:[['き<b>く</b>ながら','き<b>き</b>ながら','ながら接ます形去掉ます，不接辭書形。'],['しずか<b>し</b>','しずか<b>だし</b>','な形容詞、名詞接し要加「だ」。'],['わたしは うたいながら、ともだちは おどります','ながら只用在同一個人','兩個人各做一件事不能用ながら。']],
+  tip:'ながら的主要動作放後面：「聽音樂（次要）一邊讀書（主要）」。'},
+ teshimau:{f:['自動詞て形＋います／て形＋しまいました','（狀態）～著／～完了、不小心～了'],p:[
+   '<b>自動詞</b>（東西自己變化，像 あく、しまる、つく、こわれる）＋ています，表示<b>變化後留下的狀態</b>：まどが あいて います（窗戶開著）。',
+   '對比他動詞：まどを あけて います＝（有人）<b>正在開</b>窗戶。自動詞前面用「が」，他動詞前面用「を」。',
+   '「〜て<b>しまいました</b>」有兩個意思：① <b>全部做完</b>（ぜんぶ たべて しまいました）② <b>不小心、很遺憾</b>（さいふを おとして しまいました）。',
+   '口語常縮成「〜<b>ちゃった</b>／〜<b>じゃった</b>」：わすれ<b>ちゃった</b>、のん<b>じゃった</b>。'],
+  t:T(['自動詞（～が）','他動詞（～を）','意思'],[['あく','あける','開'],['しまる','しめる','關'],['つく','つける','（燈）開'],['きえる','けす','（燈）關'],['こわれる','こわす','壞掉／弄壞']]),
+  ex:[['窓{まど} が 開{あ}いて います','窗戶開著。'],['電気{でんき} が ついて います','燈開著。'],['この いす は 壊{こわ}れて います','這張椅子壞了。'],['電車{でんしゃ} に 傘{かさ} を 忘{わす}れて しまいました','把傘忘在電車上了。'],['宿題{しゅくだい} は もう やって しまいました','作業已經做完了。']],
+  bad:[['まど<b>を</b> あいて います','まど<b>が</b> あいて います','自動詞前面用「が」。'],['ドアが <b>しめて</b> います','ドアが <b>しまって</b> います','「關著」要用自動詞しまる。'],['さいふを おとし<b>ました</b>（想表達很懊惱）','おとして <b>しまいました</b>','てしまいました帶有遺憾、懊惱的語氣。']],
+  tip:'看到「が＋ています」先想：是不是在描述東西的狀態？'},
+ tearu:{f:['他動詞て形＋あります／て形＋おきます','（有人弄好）～著／事先～好'],p:[
+   '「N <b>が</b> 他動詞て形＋<b>あります</b>」：某人為了某個目的做了動作，<b>結果留下來</b>：かべに カレンダーが かけて あります（牆上掛著月曆）。',
+   '和「自動詞＋ています」比較：まどが あいて います＝只說窗戶開著；まどが あけて あります＝<b>有人刻意</b>打開的。',
+   '「〜て<b>おきます</b>」有三個用法：① <b>事先準備</b>（りょこうの まえに ホテルを よやくして おきます）② 用完<b>收好</b>（つかったら かたづけて おきます）③ <b>保持原狀</b>（まどは あけて おいて ください）。',
+   '「<b>まだ</b>〜て います」＝還在～：まだ あめが ふって います（還在下雨）。',
+   '口語常縮成「〜<b>とく</b>」：かって おく → かっ<b>とく</b>。'],
+  t:T(['句型','重點','例句'],[['自動詞＋ています','只描述狀態','まどが あいて います'],['他動詞＋てあります','有人刻意弄好','まどが あけて あります'],['他動詞＋ておきます','為了之後先做好','まどを あけて おきます']]),
+  ex:[['壁{かべ} に カレンダー が 掛{か}けて あります','牆上掛著月曆。'],['机{つくえ} の 上{うえ} に メモ が 置{お}いて あります','桌上放著一張紙條。'],['旅行{りょこう} の 前{まえ} に ホテル を 予約{よやく} して おきます','旅行前先訂好飯店。'],['パーティー の 前{まえ} に ビール を 買{か}って おきます','派對前先買好啤酒。'],['まだ 雨{あめ} が 降{ふ}って います','還在下雨。']],
+  bad:[['カレンダー<b>を</b> かけて あります','カレンダー<b>が</b> かけて あります','てあります前面的東西用「が」。'],['まどが <b>あいて</b> あります','まどが <b>あけて</b> あります','てあります要接他動詞。'],['ビールを <b>かいて</b> おきます','ビールを <b>かって</b> おきます','かう的て形是かって。']],
+  tip:'てあります＝「看到結果」；ておきます＝「為了之後先做」。'},
  desu:{f:['A は B です','A 是 B'],p:[
    '「は」是<b>主題</b>標記，意思是「說到 A 的話」。當助詞時唸 <b>wa</b>，不是 ha。',
    '「です」放在句尾，讓句子變得<b>禮貌</b>，相當於中文的「是」。對老師、同事、陌生人都要用。',
@@ -1142,9 +1544,194 @@ const GUIDE_G={
 };
 /* 區間最後的總整理表 */
 const GUIDE_SUM={
+ n4a:{h:'總整理：て形＋補助動詞',html:T(['句型','意思','例句'],[['〜ています','正在／習慣／狀態','ジョギングを して います／まどが あいて います'],['〜てしまいました','做完／很遺憾','かさを わすれて しまいました'],['〜てあります','有人弄好的結果','メモが おいて あります'],['〜ておきます','事先做好','ホテルを よやくして おきます'],['〜ていただけませんか','客氣地拜託','おしえて いただけませんか']])+'<p class="note">第26～30課幾乎都建立在<b>て形</b>上，て形不熟的話，先回 N5 線複習「て形・〜てください」。</p>'},
  g1:{h:'總整理：助詞與句型速查',html:T(['助詞','主要意思','例句'],[['は（wa）','主題','わたし<b>は</b> がくせいです'],['か','疑問','がくせいです<b>か</b>'],['の','的','わたし<b>の</b> ほん'],['を（o）','動作對象','みず<b>を</b> のみます'],['に','時間點、對象、到達點','７じ<b>に</b> おきます'],['で','動作地點、工具','バス<b>で</b> いきます'],['へ（e）','方向','がっこう<b>へ</b> いきます'],['と','一起','ともだち<b>と</b> いきます']])+T(['','肯定','否定','過去','過去否定'],[['名詞','がくせいです','がくせいじゃありません','（第12課）','（第12課）'],['動詞','たべます','たべません','たべました','たべませんでした'],['い形容詞','たかいです','たかくないです','（第12課）','（第12課）'],['な形容詞','しずかです','しずかじゃありません','（第12課）','（第12課）']])},
  g2:{h:'總整理：丁寧型 ↔ 普通型 變化表',html:T(['','現在肯定','現在否定','過去肯定','過去否定'],[['動詞（丁寧）','のみます','のみません','のみました','のみませんでした'],['動詞（普通）','のむ','のまない','のんだ','のまなかった'],['い形容詞（丁寧）','さむいです','さむくないです','さむかったです','さむくなかったです'],['い形容詞（普通）','さむい','さむくない','さむかった','さむくなかった'],['な形容詞（丁寧）','ひまです','ひまじゃありません','ひまでした','ひまじゃありませんでした'],['な形容詞（普通）','ひまだ','ひまじゃない','ひまだった','ひまじゃなかった'],['名詞（丁寧）','あめです','あめじゃありません','あめでした','あめじゃありませんでした'],['名詞（普通）','あめだ','あめじゃない','あめだった','あめじゃなかった']])+'<p class="note">普通型＝跟朋友、家人說話，或寫日記時用；丁寧型＝對長輩、陌生人、工作場合用。考試兩種都要會。</p>'}
 };
+Object.assign(GUIDE_G,{
+ ikou:{f:['意向形＋と思っています／〜つもりです／〜予定です','打算～／預定～'],p:[
+   '意向形是「〜ましょう」的<b>普通體</b>：いこう（去吧）、たべよう（吃吧），跟朋友說話時用。',
+   '意向形＋「<b>と思っています</b>」＝一直打算～（說自己的計畫）。「と思います」只是當下的想法，「と思っています」是想了一陣子。',
+   '辭書形＋「<b>つもりです</b>」＝打算～；ない形＋つもりです＝打算不～。意志比「と思っています」更堅定。',
+   '「<b>予定です</b>」＝已經排定的行程，不只看自己的意思（公司、學校安排的也可以）：かいぎは ３じに おわる<b>予定</b>です。'],
+  ex:[['週末{しゅうまつ} 海{うみ} へ 行{い}こう と 思{おも}って います','週末打算去海邊。'],['来年{らいねん} 日本{にほん} へ 留学{りゅうがく} する つもり です','打算明年去日本留學。'],['明日{あした} は 出{で}かけない つもり です','明天不打算出門。'],['一緒{いっしょ}に 帰{かえ}ろう','一起回去吧。'],['会議{かいぎ} は 3時{さんじ} に 終{お}わる 予定{よてい} です','會議預定三點結束。']],
+  bad:[['いき<b>よう</b>','い<b>こう</b>','第一類是 u 段改 o 段＋う，不是加よう。'],['いかない<b>よう</b>と思っています','いか<b>ない つもり</b>です','「打算不做」用ない形＋つもり。'],['くる→<b>くよう</b>','くる→<b>こよう</b>','くる的意向形要特別記。']],
+  tip:'先把第一類「u→o＋う」練熟：かく→かこう、まつ→まとう、かえる→かえろう。'},
+ houga:{f:['た形＋ほうがいい／普通型＋でしょう・かもしれません','最好～／大概～／說不定～'],p:[
+   '「た形＋<b>ほうがいいです</b>」＝最好～（給對方建議）。雖然是た形，但說的是現在、未來的事。',
+   '「最好不要」用<b>ない形</b>＋ほうがいい（不是なかった）：のま<b>ない</b>ほうが いいです。',
+   '「<b>でしょう</b>」＝大概～（推測，把握比較大），天氣預報最常聽到。語調上揚的「でしょう？」是「對吧？」。',
+   '「<b>かもしれません</b>」＝說不定～（可能性大約一半或更低）。',
+   'な形容詞、名詞接でしょう、かもしれません時，<b>不加だ</b>：ひま<b>かもしれません</b>。'],
+  t:T(['句型','把握','例句'],[['〜でしょう','比較有把握','あしたは あめ<b>でしょう</b>'],['〜かもしれません','不太確定','あしたは あめ<b>かもしれません</b>']]),
+  ex:[['毎日{まいにち} 運動{うんどう} した ほう が いい です','每天運動比較好。'],['たばこ は 吸{す}わない ほう が いい です','最好不要抽菸。'],['明日{あした} は 雨{あめ} が 降{ふ}る でしょう','明天大概會下雨。'],['間{ま}に合{あ}わない かも しれません','可能來不及。'],['彼{かれ} は 病気{びょうき} かも しれません','他說不定生病了。']],
+  bad:[['のま<b>なかった</b>ほうが いい','のま<b>ない</b>ほうが いい','否定的建議用ない形。'],['ひま<b>だ</b>でしょう','ひま<b>でしょう</b>','な形容詞、名詞接でしょう不加だ。'],['（對長輩）〜たほうが いいです','〜たら どうですか／〜ては いかがですか','ほうがいい語氣比較強，對長輩要委婉。']],
+  tip:'でしょう≈80%、かもしれません≈50%，用把握程度來選。'},
+ meirei:{f:['命令形／辭書形＋な／〜と言っていました','～！／不准～／他說～'],p:[
+   '<b>命令形</b>語氣很強，日常主要是男性對晚輩、緊急時（にげろ！）、運動加油（がんばれ！）和交通標語（とまれ）。',
+   '<b>禁止形</b>＝辭書形＋<b>な</b>：さわる<b>な</b>（不准碰）。也常見於標語、告示。',
+   '問讀法、意思：「この字は 何<b>と</b> 読みますか」「〜は 〜<b>という意味です</b>」。',
+   '轉述別人說的話：普通型＋「<b>と言っていました</b>」；請人轉告：「〜<b>と伝えていただけませんか</b>」。'],
+  ex:[['早{はや}く 逃{に}げろ','快逃！'],['ここ に 車{くるま} を 止{と}める な','不准在這裡停車。'],['あの 漢字{かんじ} は 何{なん} と 読{よ}みます か','那個漢字怎麼唸？'],['「立入禁止{たちいりきんし}」 は 入{はい}る な と いう 意味{いみ} です','「立入禁止」是禁止進入的意思。'],['田中{たなか}さん が 明日{あした} 休{やす}む と 言{い}って いました','田中先生說他明天請假。']],
+  bad:[['たべ<b>れ</b>','たべ<b>ろ</b>','第二類的命令形是る→ろ。'],['くる→<b>くれ</b>','くる→<b>こい</b>','くる的命令形要特別記。'],['（對客人）すわれ','おすわり ください','命令形很不禮貌，對人說話用〜てください。']],
+  tip:'路上看到「止まれ」就是「停！」——命令形在標誌上很常見。'},
+ toori:{f:['〜とおりに／〜たあとで／〜て・〜ないで','照著～／～之後／帶著・不～就'],p:[
+   '「V辭書形／た形＋<b>とおりに</b>」、「N＋<b>のとおりに</b>」＝照著～的樣子做：わたしが いう <b>とおりに</b> かいて ください。',
+   '「Vた形＋<b>あとで</b>」、「N＋<b>のあとで</b>」＝～之後（強調順序）。比「〜てから」更強調「之後才」。',
+   '「V1て形＋V2」可以表示做 V2 時的<b>狀態</b>：かさを もって でかけます（帶著傘出門）。',
+   '「V1<b>ないで</b>＋V2」＝<b>不</b>做 V1 就做 V2：あさごはんを たべ<b>ないで</b> いきました。'],
+  t:T(['句型','接法','例句'],[['とおりに','辭書形／た形／Nの','せつめいしょ<b>の とおりに</b>'],['あとで','た形／Nの','しごとが おわった <b>あとで</b>'],['ないで','ない形','さとうを いれ<b>ないで</b>']]),
+  ex:[['私{わたし} が 言{い}う とおり に 書{か}いて ください','請照我說的寫。'],['説明書{せつめいしょ} の とおり に 組{く}み立{た}てました','照說明書組裝了。'],['仕事{しごと} が 終{お}わった あと で 飲{の}みに 行{い}きます','工作結束後去喝酒。'],['傘{かさ} を 持{も}って 出{で}かけます','帶傘出門。'],['砂糖{さとう} を 入{い}れないで コーヒー を 飲{の}みます','咖啡不加糖喝。']],
+  bad:[['しょくじ<b>あとで</b>','しょくじ<b>の</b> あとで','名詞接あとで要加の。'],['おわる あとで','おわ<b>った</b> あとで','あとで前面用た形。'],['さとうを いれ<b>なくて</b> のみます','さとうを いれ<b>ないで</b> のみます','「不做～就做」用ないで。']],
+  tip:'ないで＝「沒做 A 的狀態下做 B」；なくて＝「因為沒 A，所以…」。'},
+ jouken:{f:['條件形〜ば／〜なら','如果～就～／要是～的話'],p:[
+   '「〜<b>ば</b>」＝如果前面的條件成立，後面的事就會發生：ボタンを おせ<b>ば</b>、きっぷが でます。',
+   '否定：ない形去い＋<b>ければ</b>：じかんが な<b>ければ</b>（沒時間的話）。',
+   'い形容詞：去い＋<b>ければ</b>；特例 いい→<b>よければ</b>。な形容詞、名詞用「<b>なら</b>」。',
+   '「〜<b>なら</b>」也用在接對方說的話題，給建議或資訊：ほっかいどうへ いく<b>なら</b>、ふゆが いいですよ。'],
+  ex:[['ボタン を 押{お}せば 切符{きっぷ} が 出{で}ます','按下按鈕就會出票。'],['安{やす}ければ 買{か}います','便宜的話就買。'],['天気{てんき} が よければ 山{やま} が 見{み}えます','天氣好的話看得到山。'],['暇{ひま} なら 遊{あそ}びに 来{き}て ください','有空的話請來玩。'],['北海道{ほっかいどう} へ 行{い}く なら 冬{ふゆ} が いい です','要去北海道的話冬天比較好。']],
+  bad:[['いい<b>ければ</b>','<b>よければ</b>','いい的變化都從「よい」來。'],['ひま<b>ければ</b>','ひま<b>なら</b>','な形容詞用なら。'],['たべ<b>えば</b>','たべ<b>れば</b>','第二類是去る＋れば。']],
+  tip:'記住「u→e＋ば」：かく→かけば、まつ→まてば、のむ→のめば。'},
+ youni:{f:['〜ように／〜ようになります／〜ようにしています','為了能～／變得～了／盡量～'],p:[
+   '「V辭書形／ない形＋<b>ように</b>、〜」＝為了（能）～而做…。前面多是<b>可能形</b>或<b>自己無法控制</b>的動詞（見える、忘れない）。',
+   '「〜<b>ようになりました</b>」＝能力或習慣<b>改變了</b>：にほんごが はなせる<b>ように なりました</b>。否定是「〜なくなりました」。',
+   '「〜<b>ようにしています</b>」＝平常<b>盡量</b>做到～；「〜ようにしてください」＝請盡量～。',
+   '比較：「ために」前面是自己能決定的動作；「ように」前面是能力、狀態。'],
+  t:T(['句型','意思','例句'],[['〜ように、〜','為了能～','わすれない<b>ように</b> メモします'],['〜ようになります','變得～','よめる<b>ように なりました</b>'],['〜ようにします','盡量～','あるく<b>ように して います</b>']]),
+  ex:[['忘{わす}れない ように メモ を します','為了不忘記而做筆記。'],['よく 見{み}える ように 前{まえ} に 座{すわ}ります','為了看清楚坐在前面。'],['日本語{にほんご} が 話{はな}せる ように なりました','變得會說日文了。'],['毎日{まいにち} 野菜{やさい} を 食{た}べる ように して います','盡量每天吃蔬菜。'],['遅刻{ちこく} しない ように して ください','請盡量不要遲到。']],
+  bad:[['はなす<b>ように</b> なりました（想說「變得會說」）','はな<b>せる</b>ように なりました','能力的變化要用可能形。'],['みえる<b>ために</b> まえに すわります','みえる<b>ように</b>','見える不是自己控制的動作，用ように。'],['よめ<b>ない</b>ように なりました','よめ<b>なく</b>なりました','「變得不能」用〜なくなりました。']],
+  tip:'ように＝目標是「狀態」；ために＝目標是「自己去做的事」。'},
+ ukemi:{f:['N1 は N2 に 被動形','N1 被 N2 ～'],p:[
+   '被動形：被誰做了什麼，做動作的人用「<b>に</b>」：せんせい<b>に</b> ほめられました。',
+   '自己的東西、身體被弄到，用「N1 は N2 に <b>N を</b> 被動形」：でんしゃで あし<b>を</b> ふまれました。這種常帶有「受害、困擾」的感覺。',
+   '說明作品、建築、活動時，常用被動又不說是誰做的：この おてらは ６００ねんまえに たて<b>られました</b>。',
+   '作者、發明者用「<b>によって</b>」：でんわは ベル<b>によって</b> はつめいされました。',
+   '被動形本身是<b>第二類動詞</b>：ほめられ<b>ます</b>、ほめられ<b>ない</b>。'],
+  ex:[['先生{せんせい} に 褒{ほ}められました','被老師稱讚了。'],['電車{でんしゃ} で 足{あし} を 踏{ふ}まれました','在電車上被踩到腳。'],['弟{おとうと} に ケーキ を 食{た}べられました','蛋糕被弟弟吃掉了。'],['会議{かいぎ} は 3階{さんがい} で 行{おこな}われます','會議在三樓舉行。'],['この 小説{しょうせつ} は 世界中{せかいじゅう} で 読{よ}まれて います','這本小說在全世界都有人讀。']],
+  bad:[['いう→い<b>あれる</b>','い<b>われる</b>','う結尾的動詞，a 段要用「わ」。'],['わたし<b>の あし</b>は ふまれました','わたしは あし<b>を</b> ふまれました','自己身體、東西被弄到，用「〜を被動形」。'],['ははに しかり<b>れました</b>','ははに しか<b>られました</b>','第一類是 u→a＋れる：しかる→しかられる。']],
+  tip:'被動形和可能形的第二類、くる長得一樣（たべられる、こられる），要看句子判斷。'},
+ nominal:{f:['動詞普通型＋の＋は／が／を','～這件事'],p:[
+   '動詞普通型後面加「<b>の</b>」，就能把整個動作當成<b>名詞</b>來用。',
+   '「〜<b>のは</b>＋形容詞」：說明做這件事的感覺：ひとりで りょこうする<b>のは</b> たのしいです。',
+   '「〜<b>のが</b>＋好き／嫌い／上手／下手／早い」：え を かく<b>のが</b> すきです。',
+   '「〜<b>のを</b>＋忘れる／知っている」：でんきを けす<b>のを</b> わすれました。',
+   '「〜<b>のは</b> N です」：把想強調的資訊放在後面：わたしが うまれた<b>のは</b> たいぺいです。'],
+  t:T(['句型','後面常接','例句'],[['〜のは','むずかしい・たのしい・たいへん','かんじを おぼえる<b>のは</b> たいへんです'],['〜のが','すき・じょうず・はやい','りょうりを つくる<b>のが</b> すきです'],['〜のを','わすれる・しっている','かぎを かける<b>のを</b> わすれました']]),
+  ex:[['絵{え} を 描{か}く の が 好{す}き です','我喜歡畫畫。'],['一人{ひとり} で 旅行{りょこう} する の は 楽{たの}しい です','一個人旅行很開心。'],['電気{でんき} を 消{け}す の を 忘{わす}れました','忘了關燈。'],['彼{かれ} が 結婚{けっこん} した の を 知{し}って います か','你知道他結婚了嗎？'],['私{わたし} が 生{う}まれた の は 台北{たいぺい} です','我出生的地方是台北。']],
+  bad:[['えを かく<b>が</b> すきです','えを かく<b>の</b>が すきです','動詞不能直接接助詞，要先加の。'],['でんきを けす<b>のが</b> わすれました','けす<b>のを</b> わすれました','わすれる的對象用を。'],['たべ<b>ます</b>のが すきです','たべ<b>る</b>のが すきです','の前面用普通型。']],
+  tip:'「動詞＋の」就像在動詞外面包一層，讓它變成名詞。'},
+ riyuu:{f:['〜て・〜くて・〜で／〜ので','因為～所以～'],p:[
+   '用て形表示原因時，後面多是<b>心情</b>（びっくりしました、あんしんしました）或<b>無法控制的結果</b>（わかりません、こまりました）。',
+   '後面<b>不能</b>接命令、請求、意志（〜てください、〜ましょう），這時要用「から／ので」。',
+   '名詞＋<b>で</b>：自然災害、事故等原因：じしん<b>で</b>、じこ<b>で</b>、びょうき<b>で</b>。',
+   '「普通型＋<b>ので</b>」語氣比「から」柔和、客觀，適合請假、拜託時說明理由。な形容詞、名詞用「<b>な</b>ので」。'],
+  t:T(['詞類','接法','例句'],[['動詞','て形','きいて びっくりしました'],['動詞否定','〜なくて','あえ<b>なくて</b> さびしいです'],['い形容詞','〜くて','むずかし<b>くて</b> わかりません'],['な形容詞','〜で','ふくざつ<b>で</b> わかりません'],['名詞','〜で','たいふう<b>で</b> やすみに なりました']]),
+  ex:[['ニュース を 聞{き}いて びっくり しました','聽到新聞嚇了一跳。'],['家族{かぞく} に 会{あ}えなくて 寂{さび}しい です','見不到家人很寂寞。'],['地震{じしん} で 電車{でんしゃ} が 止{と}まりました','因為地震電車停了。'],['用事{ようじ} が ある ので お先{さき} に 失礼{しつれい} します','因為有事，先告辭了。'],['この 問題{もんだい} は 複雑{ふくざつ} で よく 分{わ}かりません','這個問題太複雜了不太懂。']],
+  bad:[['あたまが いたくて、やすませて ください','いたい<b>ので</b>、やすませて ください','後面是請求時不能用て形表原因。'],['ひま<b>だ</b>ので','ひま<b>な</b>ので','な形容詞、名詞接ので用な。'],['あえ<b>ないで</b> さびしい','あえ<b>なくて</b> さびしい','表示原因的否定用なくて。']],
+  tip:'て形原因＝感想；ので＝客觀說明理由，請假信最常用。'},
+ kadouka:{f:['疑問詞〜か／〜かどうか／〜てみます','～呢（不知道）／是不是～／試著～'],p:[
+   '把疑問句放進大句子裡：有疑問詞（なに、だれ、いつ…）時，普通型＋<b>か</b>：だれが くる<b>か</b> しって いますか。',
+   '沒有疑問詞時用「<b>かどうか</b>」：いく<b>かどうか</b> まだ きめて いません。',
+   'な形容詞、名詞直接接か／かどうか，不加だ：ただしい<b>かどうか</b>、ほんとう<b>かどうか</b>。',
+   '「て形＋<b>みます</b>」＝試著做做看：きて <b>みても</b> いいですか（可以試穿嗎？）。'],
+  ex:[['会議{かいぎ} が 何時{なんじ} に 終{お}わる か 分{わ}かりません','不知道會議幾點結束。'],['忘年会{ぼうねんかい} に 行{い}く か どうか まだ 決{き}めて いません','還沒決定要不要去尾牙。'],['間違{まちが}い が ない か どうか 確{たし}かめて ください','請確認有沒有錯誤。'],['この 靴{くつ} を 履{は}いて みて も いい です か','可以試穿這雙鞋嗎？'],['日本{にほん} の 料理{りょうり} を 作{つく}って みました','試著做了日本料理。']],
+  bad:[['だれが くる<b>かどうか</b>','だれが くる<b>か</b>','有疑問詞時只用か。'],['ほんとう<b>だ</b>かどうか','ほんとう<b>かどうか</b>','名詞、な形容詞不加だ。'],['たべ<b>て見</b>ます（寫成漢字）','たべて <b>みます</b>','補助動詞「みる」通常寫假名。']],
+  tip:'看句子裡有沒有「なに・だれ・いつ・どこ」，決定用か還是かどうか。'},
+ jujyu:{f:['いただく／くださる／やる','（從長輩）收到／（長輩）給我／給晚輩'],p:[
+   '「もらう」對長輩要換成「<b>いただく</b>」：せんせい<b>に</b> じしょを <b>いただきました</b>。',
+   '「くれる」對長輩要換成「<b>くださる</b>」（ます形：くださいます）：ぶちょう<b>が</b> おみやげを <b>くださいました</b>。',
+   '給晚輩、動物、植物可以用「<b>やる</b>」：いぬに えさを <b>やります</b>。（現在很多人也改用「あげる」）',
+   'て形＋いただく／くださる／やる＝請長輩幫我做／長輩為我做／為晚輩做：せんせいに さくぶんを なおして <b>いただきました</b>。'],
+  ex:[['先生{せんせい} に 辞書{じしょ} を いただきました','從老師那收到了辭典。'],['部長{ぶちょう} が お土産{みやげ} を くださいました','部長給了我伴手禮。'],['毎朝{まいあさ} 犬{いぬ} に えさ を やります','每天早上餵狗。'],['先生{せんせい} に 作文{さくぶん} を 直{なお}して いただきました','請老師修改了作文。'],['息子{むすこ} に 絵本{えほん} を 読{よ}んで やりました','讀繪本給兒子聽了。']],
+  bad:[['せんせいが じしょを <b>いただきました</b>','せんせいが じしょを <b>くださいました</b>','長輩當主詞時用くださる。'],['ぶちょうに <b>やりました</b>','ぶちょうに <b>さしあげました</b>','對長輩不能用やる。'],['くださ<b>り</b>ます','くださ<b>い</b>ます','くださる的ます形是特例「くださいます」。']],
+  tip:'看主詞：「我」收到用いただく；「長輩」給我用くださる。'},
+ tameni:{f:['〜ために／〜のに・〜に（用途）','為了～／用來～'],p:[
+   '「V辭書形／N の＋<b>ために</b>」＝為了～（目的）。前面是<b>自己能決定</b>的動作：いえを かう<b>ために</b> ちょきんして います。',
+   '「N の ために」也表示「為了某人好」：かぞく<b>の ために</b> はたらきます。',
+   '「V辭書形＋<b>のに</b>」、「N＋<b>に</b>」＝用來～，後面常接「使う・便利だ・いい・かかる・要る」：はなを きる<b>のに</b> つかいます。',
+   '比較：ために、ように都是「為了」，但ように前面是可能形、無意志動詞。'],
+  t:T(['句型','後面常接','例句'],[['〜ために','任何動作','りゅうがくの <b>ために</b> はたらきます'],['〜のに','使う・便利だ・かかる','しらべる<b>のに</b> べんりです'],['N に','使う・便利だ・かかる','ひっこし<b>に</b> １０まんえん かかりました']]),
+  ex:[['家{いえ} を 買{か}う ために 貯金{ちょきん} して います','為了買房子在存錢。'],['健康{けんこう} の ために 毎朝{まいあさ} 走{はし}って います','為了健康每天早上跑步。'],['この はさみ は 花{はな} を 切{き}る のに 使{つか}います','這把剪刀是用來剪花的。'],['この かばん は 旅行{りょこう} に 便利{べんり} です','這個包包旅行很方便。'],['引{ひ}っ越{こ}し に 10万円{じゅうまんえん} かかりました','搬家花了十萬日圓。']],
+  bad:[['けんこう<b>ために</b>','けんこう<b>の</b> ために','名詞接ために要加の。'],['はなせる<b>ために</b> れんしゅうします','はなせる<b>ように</b>','可能形後面用ように。'],['きる<b>ために</b> つかいます（說用途）','きる<b>のに</b> つかいます','說道具用途時常用のに。']],
+  tip:'のに（用途）後面幾乎都是「使う・便利・かかる・要る」。'},
+ sou:{f:['ます形去ます／形容詞語幹＋そうです','看起來～／好像快要～'],p:[
+   '「動詞ます形去ます＋<b>そうです</b>」＝好像<b>快要</b>～（看到現場狀況的預測）：いまにも あめが ふり<b>そうです</b>。',
+   '「形容詞＋<b>そうです</b>」＝<b>看起來</b>～：おいし<b>そうです</b>、ひま<b>そうです</b>。',
+   '特例：いい→<b>よさそう</b>、ない→<b>なさそう</b>。顏色、外表一看就知道的（きれい、あかい）通常<b>不用</b>そうです。',
+   '接名詞時變「〜<b>そうな</b> N」：おいしそう<b>な</b> ケーキ；接動詞時變「〜<b>そうに</b>」：たのしそう<b>に</b> あそんで います。',
+   '「て形＋<b>きます</b>」＝去做～再回來：ちょっと のみものを かって <b>きます</b>。'],
+  ex:[['今{いま}にも 雨{あめ} が 降{ふ}り そう です','眼看就要下雨了。'],['この ケーキ は おいし そう です ね','這個蛋糕看起來很好吃呢。'],['彼{かれ} は 元気{げんき} そう です','他看起來很有精神。'],['この 本{ほん} は よさ そう です ね','這本書看起來不錯呢。'],['ちょっと 飲{の}み物{もの} を 買{か}って きます','我去買個飲料就回來。']],
+  bad:[['いい<b>そう</b>です（看起來不錯）','<b>よさ</b>そうです','いい要變成よさ。'],['おいしい<b>そう</b>です（看起來好吃）','おいし<b>そう</b>です','「看起來」要去い；おいしいそう是「聽說」。'],['きれい<b>そう</b>な はな','きれいな はな','一看就知道的外表不用そうです。']],
+  tip:'去い＋そう＝看起來；整個い＋そう＝聽說（第47課）。'},
+ sugiru:{f:['〜すぎます／〜やすい・〜にくい／〜く・〜にします','太～／容易・不容易～／把～弄成～'],p:[
+   '「ます形去ます／い形去い／な形＋<b>すぎます</b>」＝太～（超過程度，多半是負面）：のみ<b>すぎました</b>、むずかし<b>すぎます</b>。',
+   'すぎる本身是第二類動詞：たべすぎ<b>ないで</b> ください、たべすぎ<b>て</b>、おなかが いたいです。',
+   '「ます形去ます＋<b>やすい</b>」＝容易～、好～；「＋<b>にくい</b>」＝不容易～、難～。兩個都照い形容詞變化。',
+   '「い形去い＋<b>く</b>します」、「な形・名詞＋<b>に</b>します」＝刻意把～弄成～：おとを ちいさ<b>く</b> して ください。'],
+  t:T(['句型','接法','例句'],[['すぎます','ます形去ます／形容詞語幹','たべ<b>すぎ</b>ました・たか<b>すぎ</b>ます'],['やすい／にくい','ます形去ます','かき<b>やすい</b>・のみ<b>にくい</b>'],['く／に します','い形〜く／な形〜に','ちいさ<b>く</b> します・きれい<b>に</b> します']]),
+  ex:[['昨日{きのう} お酒{さけ} を 飲{の}み すぎました','昨天酒喝太多了。'],['この 問題{もんだい} は 難{むずか}し すぎます','這題太難了。'],['この ペン は 書{か}き やすい です','這枝筆很好寫。'],['この 薬{くすり} は 苦{にが}くて 飲{の}み にくい です','這個藥很苦，很難吞。'],['音{おと} を 小{ちい}さく して ください','請把聲音調小。']],
+  bad:[['たか<b>い</b>すぎます','たか<b>すぎ</b>ます','い形容詞要去い。'],['いい<b>すぎ</b>ます（太好了）','<b>よすぎ</b>ます','いい變成よ。'],['へやを きれい<b>く</b> します','へやを きれい<b>に</b> します','な形容詞用に。']],
+  tip:'やすい／にくい只看「做起來」容不容易，跟價格的「やすい」無關。'},
+ baai:{f:['〜場合は／〜のに','～的時候／明明～卻～'],p:[
+   '「普通型／N の＋<b>場合は</b>」＝萬一～的時候、～的情況下，常見於規則、說明書、通知。',
+   '接法：動詞普通型（おくれる<b>場合は</b>）、い形（いたい場合は）、な形＋な（ひつよう<b>な</b>場合は）、名詞＋の（かじ<b>の</b>場合は）。',
+   '「普通型＋<b>のに</b>」＝明明～卻～，帶有<b>意外、不滿、遺憾</b>的感覺。',
+   'のに後面不能接請求、命令、意志；な形容詞、名詞現在式用「<b>な</b>のに」：にちようび<b>なのに</b>。'],
+  ex:[['火事{かじ} の 場合{ばあい} は 119番{ひゃくじゅうきゅうばん} に 電話{でんわ} して ください','發生火災時請打 119。'],['遅{おく}れる 場合{ばあい} は 連絡{れんらく} して ください','要遲到的時候請聯絡。'],['約束{やくそく} を した のに 彼{かれ} は 来{き}ませんでした','明明約好了，他卻沒來。'],['日曜日{にちようび} な のに 会社{かいしゃ} へ 行{い}きます','明明是星期天卻要去公司。'],['一生懸命{いっしょうけんめい} 練習{れんしゅう} した のに 負{ま}けました','明明拚命練習了，卻輸了。']],
+  bad:[['かじ<b>場合</b>は','かじ<b>の</b> 場合は','名詞接場合要加の。'],['にちようび<b>だ</b>のに','にちようび<b>な</b>のに','名詞、な形容詞接のに用な。'],['たかい<b>のに</b> かいましょう','たかい<b>けど</b> かいましょう','のに後面不能接意志、邀約。']],
+  tip:'のに＝「心裡有點不爽」的雖然；けど＝單純的雖然。'},
+ tokoro:{f:['〜ところです／〜たばかりです／〜はずです','正要・正在・剛～／才剛～／應該～'],p:[
+   '「ところです」看前面的動詞形，分成三個時間點：',
+   '<b>辭書形</b>＋ところです＝正要～；<b>ている</b>＋ところです＝正在～；<b>た形</b>＋ところです＝剛剛～完（時間點很近）。',
+   '「た形＋<b>ばかりです</b>」＝才剛～不久。和「たところ」不同，時間可以比較長，重點是說話者<b>覺得還很新</b>：せんげつ きた<b>ばかり</b>です。',
+   '「普通型＋<b>はずです</b>」＝根據某個理由，推斷「應該是～」：かれは きょう くる<b>はず</b>です（他說過會來）。'],
+  t:T(['句型','時間點','例句'],[['辭書形＋ところ','正要','たべる<b>ところ</b>です'],['ている＋ところ','正在','たべている<b>ところ</b>です'],['た形＋ところ','剛做完','たべた<b>ところ</b>です'],['た形＋ばかり','才剛不久','かった<b>ばかり</b>です']]),
+  ex:[['今{いま} から 晩{ばん}ご飯{はん} を 食{た}べる ところ です','現在正要吃晚餐。'],['今{いま} 宿題{しゅくだい} を して いる ところ です','現在正在寫作業。'],['たった今{いま} 駅{えき} に 着{つ}いた ところ です','剛剛才到車站。'],['先月{せんげつ} 日本{にほん} に 来{き}た ばかり です','上個月才剛來日本。'],['荷物{にもつ} は 明日{あした} 届{とど}く はず です','包裹應該明天會到。']],
+  bad:[['せんげつ きた<b>ところ</b>です','せんげつ きた<b>ばかり</b>です','時間比較久時用ばかり。'],['ひま<b>だ</b>はずです','ひま<b>な</b>はずです','な形容詞接はず用な，名詞用の。'],['きっと くる<b>はず</b>（沒有根據的猜測）','きっと くる<b>でしょう</b>','はず要有理由、根據。']],
+  tip:'ところ＝看時間點；ばかり＝看心裡感覺；はず＝看有沒有根據。'},
+ densou:{f:['普通型＋そうです（聽說）／普通型＋ようです','聽說～／好像～'],p:[
+   '「普通型＋<b>そうです</b>」＝聽說～（轉述聽來、讀來的消息）。消息來源用「〜<b>によると</b>」。',
+   'な形容詞、名詞要加「<b>だ</b>」：しずか<b>だ</b>そうです、ゆき<b>だ</b>そうです。',
+   '「普通型＋<b>ようです</b>」＝（根據自己看到、聽到的狀況）好像～。な形容詞用「な」、名詞用「<b>の</b>」：じこ<b>の</b>ようです。',
+   '「音／声／におい／味が <b>します</b>」＝感覺到有～的聲音、味道。'],
+  t:T(['','聽說（伝聞）','看起來（様態，第43課）'],[['動詞','ふる<b>そうです</b>','ふり<b>そうです</b>'],['い形容詞','おいしい<b>そうです</b>','おいし<b>そうです</b>'],['な形容詞','ひま<b>だそうです</b>','ひま<b>そうです</b>']]),
+  ex:[['天気予報{てんきよほう} に よると 明日{あした} は 雪{ゆき} だ そう です','根據天氣預報，明天會下雪。'],['田中{たなか}さん は 来月{らいげつ} 結婚{けっこん} する そう です','聽說田中先生下個月要結婚。'],['隣{となり} の 部屋{へや} に 誰{だれ} か いる よう です','隔壁房間好像有人。'],['事故{じこ} が あった よう です','好像發生事故了。'],['変{へん}な 音{おと} が します','有奇怪的聲音。']],
+  bad:[['しずか<b>そう</b>です（聽說很安靜）','しずか<b>だ</b>そうです','聽說的そう，な形容詞要加だ。'],['じこ<b>な</b>ようです','じこ<b>の</b>ようです','名詞接ようです用の。'],['ふり<b>そう</b>です（聽說會下雨）','ふる<b>そう</b>です','聽說接普通型（辭書形）。']],
+  tip:'そう前面是「完整的普通型」＝聽說；「去尾巴」＝看起來。'},
+ shieki:{f:['使役形','讓～做、叫～做'],p:[
+   '使役形＝讓、叫某人做某事（上對下，或允許對方做）。',
+   '<b>他動詞</b>（有を的）：人<b>に</b> N を 使役形：こどもに やさいを たべ<b>させます</b>。',
+   '<b>自動詞</b>（沒有を的）：人<b>を</b> 使役形：むすめ<b>を</b> かいものに いか<b>せました</b>。',
+   '使役形是第二類動詞，可以接て形：「〜<b>させていただけませんか</b>」＝可以讓我～嗎？（請求許可，非常有禮貌）。',
+   '對長輩<b>不能</b>用使役形（不能「讓」長輩做事），要用「〜ていただく」。'],
+  ex:[['母{はは} は 子供{こども} に 野菜{やさい} を 食{た}べさせます','媽媽讓孩子吃蔬菜。'],['部長{ぶちょう} は 部下{ぶか} を 出張{しゅっちょう} させました','部長讓部下去出差。'],['娘{むすめ} に ピアノ を 習{なら}わせて います','讓女兒學鋼琴。'],['子供{こども} を 自由{じゆう} に 遊{あそ}ばせます','讓孩子自由地玩。'],['少{すこ}し 休{やす}ませて いただけません か','可以讓我休息一下嗎？']],
+  bad:[['なら<b>あ</b>せる','なら<b>わ</b>せる','う結尾動詞的 a 段用「わ」。'],['むすめ<b>に</b> いかせました（自動詞）','むすめ<b>を</b> いかせました','自動詞的使役，人用を。'],['せんせいに かかせました','せんせいに かいて いただきました','不能「讓」長輩做事。']],
+  tip:'請假、主動請纓時用「〜させていただけませんか」，職場很好用。'},
+ sonkei:{f:['特別尊敬語／お〜になる／被動形','抬高對方的動作'],p:[
+   '<b>尊敬語</b>用在<b>對方或第三者（長輩、客戶）的動作</b>，自己的動作不能用。',
+   '有特別形的動詞要直接背：いらっしゃる（いる・いく・くる）、めしあがる、おっしゃる、なさる、ごらんになる、ごぞんじです。',
+   '其他動詞：「<b>お</b>＋ます形去ます＋<b>になります</b>」：お<b>かえりになりました</b>。',
+   '也可以用<b>被動形</b>當尊敬語（比較輕）：せんせいが かか<b>れました</b>。',
+   '請對方做時：「<b>お</b>＋ます形去ます＋<b>ください</b>」：おすわり ください、おはいり ください。'],
+  ex:[['社長{しゃちょう} は もう お帰{かえ}り に なりました','社長已經回去了。'],['先生{せんせい} は 何{なに} を 召{め}し上{あ}がります か','老師要吃什麼？'],['部長{ぶちょう} は 会議室{かいぎしつ} に いらっしゃいます','部長在會議室。'],['この 本{ほん} は 先生{せんせい} が 書{か}かれました','這本書是老師寫的。'],['どうぞ こちら に お座{すわ}り ください','請坐這邊。']],
+  bad:[['わたしが <b>いらっしゃいます</b>','わたしが <b>まいります</b>','自己的動作用謙讓語（第50課）。'],['いらっしゃ<b>り</b>ます','いらっしゃ<b>い</b>ます','いらっしゃる、おっしゃる、なさる、くださる的ます形都是「〜います」。'],['お<b>たべ</b>に なります','<b>めしあがります</b>','有特別尊敬語的動詞用特別形。']],
+  tip:'主詞是「對方」→尊敬語；主詞是「我」→謙讓語。'},
+ kenjou:{f:['特別謙讓語／お〜します・ご〜します','降低自己的動作'],p:[
+   '<b>謙讓語</b>用在<b>自己（或自己公司、家人）的動作</b>，藉由降低自己來尊敬對方。',
+   '有特別形的動詞要直接背：まいる（いく・くる）、おる（いる）、もうす（いう）、いたす（する）、はいけんする（みる）、うかがう（訪問、請問）、ぞんじる（知道）。',
+   '為對方做事：「<b>お</b>＋ます形去ます＋<b>します</b>」：お<b>もちします</b>、お<b>おくりします</b>。',
+   '漢語動詞用「<b>ご</b>」：ご<b>あんないします</b>、ご<b>れんらくします</b>。更客氣可以把します換成「<b>いたします</b>」。',
+   '自我介紹「〜と申します」、接電話「〇〇でございます」都是商務日文的基本。'],
+  ex:[['私{わたし} は 王{おう} と 申{もう}します','我姓王。'],['明日{あした} 御社{おんしゃ} へ 参{まい}ります','明天去拜訪貴公司。'],['お荷物{にもつ} を お持{も}ち します','我幫您拿行李。'],['駅{えき} まで お送{おく}り します','我送您到車站。'],['写真{しゃしん} を 拝見{はいけん} しました','看過您的照片了。']],
+  bad:[['せんせいが <b>まいります</b>','せんせいが <b>いらっしゃいます</b>','長輩的動作用尊敬語。'],['お<b>あんない</b>します','<b>ご</b>あんないします','漢語動詞用「ご」。'],['（自己沒為對方做事）お<b>よみします</b>','<b>よみます</b>','お〜します要是為了對方做的事。']],
+  tip:'先背五個最常用的：まいります、おります、もうします、いたします、はいけんします。'}
+});
+Object.assign(GUIDE_SUM,{
+ n4b:{h:'總整理：動詞的新變化（一）',html:T(['','第一類（かく）','第二類（たべる）','する','くる'],[['意向形','か<b>こう</b>','たべ<b>よう</b>','<b>しよう</b>','<b>こよう</b>'],['命令形','か<b>け</b>','たべ<b>ろ</b>','<b>しろ</b>','<b>こい</b>'],['禁止形','かく<b>な</b>','たべる<b>な</b>','する<b>な</b>','くる<b>な</b>'],['條件形','か<b>けば</b>','たべ<b>れば</b>','<b>すれば</b>','<b>くれば</b>']])+'<p class="note">意向形、命令形、條件形都跟「段」有關：第一類分別改成 o 段、e 段、e 段。</p>'},
+ n4c:{h:'總整理：被動形與常用連接',html:T(['句型','意思','例句'],[['〜ように','為了能～','わすれない<b>ように</b> メモします'],['〜ようになる','變得～','はなせる<b>ように なりました</b>'],['被動形','被～','せんせいに ほめ<b>られました</b>'],['〜のが／のを','～這件事','かく<b>のが</b> すきです'],['〜ので','因為～','ようじが ある<b>ので</b>'],['〜かどうか','是不是～','いく<b>かどうか</b>'],['〜てみる','試著～','きて <b>みます</b>']])},
+ n4d:{h:'總整理：兩種「そうです」和兩種「のに」',html:T(['句型','意思','例句'],[['ます形去ます＋そう','好像快要～','ふり<b>そう</b>です'],['形容詞語幹＋そう','看起來～','おいし<b>そう</b>です'],['辭書形＋のに','用來～','きる<b>のに</b> つかいます'],['普通型＋のに','明明～卻～','れんしゅうした<b>のに</b> まけました'],['〜すぎます','太～','のみ<b>すぎ</b>ました'],['〜場合は','～的時候','かじの <b>場合は</b>']])+'<p class="note">聽說的「そうです」在第47課，接完整的普通型。</p>'},
+ n4e:{h:'總整理：尊敬語・謙讓語對照',html:T(['普通','尊敬語（對方）','謙讓語（自己）'],[['いく・くる','いらっしゃる','まいる'],['いる','いらっしゃる','おる'],['いう','おっしゃる','もうす'],['する','なさる','いたす'],['たべる・のむ','めしあがる','いただく'],['みる','ごらんになる','はいけんする'],['しっている','ごぞんじです','ぞんじて おります'],['一般動詞','お〜になる','お〜する']])+'<p class="note">先問自己「這是誰的動作？」——對方的用尊敬語，自己的用謙讓語。</p>'}
+});
 /* 假名區間的重點 */
 const KANA_ROWS=[['あいうえお','a i u e o'],['かきくけこ','ka ki ku ke ko'],['さしすせそ','sa shi su se so'],['たちつてと','ta chi tsu te to'],['なにぬねの','na ni nu ne no'],['はひふへほ','ha hi fu he ho'],['まみむめも','ma mi mu me mo'],['や・ゆ・よ','ya - yu - yo'],['らりるれろ','ra ri ru re ro'],['わ・・・を','wa - - - wo'],['ん・・・・','n - - - -']];
 const DAKU_ROWS=[['がぎぐげご','ga gi gu ge go'],['ざじずぜぞ','za ji zu ze zo'],['だぢづでど','da ji zu de do'],['ばびぶべぼ','ba bi bu be bo'],['ぱぴぷぺぽ','pa pi pu pe po']];
@@ -1152,7 +1739,7 @@ const toKata=t=>t.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x
 function kanaGrid(rows,kata){
   return `<div class="kgrid">${rows.map(([ks,rs])=>{const r=rs.split(' ');return [...ks].map((k,i)=>k==='・'?'<span class="kc empty"></span>':`<button class="kc" data-say="${kata?toKata(k):k}"><b class="jp">${kata?toKata(k):k}</b><small>${r[i]}</small></button>`).join('')}).join('')}</div>`;
 }
-const SAY=(t,label)=>`<button class="say" data-say="${t.replace(/\s/g,'')}" aria-label="播放">${IC.speaker}</button>`;
+const SAY=(t,label)=>`<button class="say" data-say="${t}" aria-label="播放">${IC.speaker}</button>`;
 function guideKana(){
   const card=(h,body)=>`<article class="gcard"><h3>${h}</h3>${body}</article>`;
   return card('平假名（五十音）','<p class="note">點任何一個字就會發音。</p>'+kanaGrid(KANA_ROWS))+
@@ -1178,13 +1765,14 @@ function guideGrammar(sec){
       <div class="gform"><b class="jp">${g.f[0]}</b><span>${g.f[1]}</span></div>
       <h4>規則說明</h4><ul class="gp">${g.p.map(x=>`<li>${x}</li>`).join('')}</ul>
       ${g.t||(TIPS[l.id]&&TIPS[l.id].includes('<table')?TIPS[l.id]:'')}
-      <h4>例句</h4><ul class="gex">${g.ex.map(([jp,zh])=>`<li><div><span class="jp">${jp.replace(/ /g,' ')}</span><small>${zh}</small></div>${SAY(jp)}</li>`).join('')}</ul>
+      <h4>例句</h4><ul class="gex">${g.ex.map(([jp,zh])=>`<li><div><span class="jp">${J(jp)}</span><small>${zh}</small></div>${SAY(K(jp))}</li>`).join('')}</ul>
       <h4>常見錯誤</h4><ul class="gbad">${g.bad.map(([w,r,why])=>`<li><div><span class="x-w">❌ <span class="jp">${w}</span></span><span class="x-r">✅ <span class="jp">${r}</span></span><small>${why}</small></div></li>`).join('')}</ul>
       ${g.tip?`<p class="gtip">💡 ${g.tip}</p>`:''}
     </article>`;
   }).join('')+(GUIDE_SUM[sec.id]?`<article class="gcard sum" id="g-sum"><h3>${GUIDE_SUM[sec.id].h}</h3>${GUIDE_SUM[sec.id].html}</article>`:'');
 }
-const GUIDE_INTRO={kana:'日文的基礎：平假名、片假名的唸法和寫法規則。',vocab:'各站的單字整理，點喇叭聽發音。',g1:'《大家的日本語》第 1～8 課的文法：基本句型、指示詞、動詞ます形、助詞、形容詞。',g2:'《大家的日本語》第 9～19 課的文法：が・も・と・や、存在句、比較、過去式、て形、普通型。'};
+const GUIDE_INTRO={kana:'日文的基礎：平假名、片假名的唸法和寫法規則。',vocab:'各站的單字整理，點喇叭聽發音。',g1:'《大家的日本語》第 1～8 課的文法：基本句型、指示詞、動詞ます形、助詞、形容詞。',g2:'《大家的日本語》第 9～19 課的文法：が・も・と・や、存在句、比較、過去式、て形、普通型。',n4a:'《大家的日本語》第 26～30 課的文法：んです、可能形、ながら、自動詞的狀態、てしまう・てある・ておく。'};
+Object.assign(GUIDE_INTRO,{n4b:'《大家的日本語》第 31～35 課：意向形、〜ほうがいい、命令形、〜とおりに、條件形。',n4c:'《大家的日本語》第 36～40 課：〜ように、被動形、〜の、原因的表達、〜かどうか。',n4d:'《大家的日本語》第 41～45 課：授受敬語、〜ために、看起來的そうです、〜すぎます、〜場合は・〜のに。',n4e:'《大家的日本語》第 46～50 課：〜ところです、聽說的そうです、使役形、尊敬語、謙讓語。'});
 function openGuide(secId){
   const sec=SECTIONS.find(s=>s.id===secId);if(!sec)return;
   const body=secId==='kana'?guideKana():secId==='vocab'?guideVocab(sec):guideGrammar(sec);
@@ -1203,14 +1791,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#guide').hidden)closeGuide()});
 
-const LEVELS=[{id:'N5',c:'var(--line)',name:'入門'},{id:'N4',c:'var(--n4)',name:'基礎'},{id:'N3',c:'var(--n3)',name:'中級'},{id:'N2',c:'var(--n2)',name:'中高級'},{id:'N1',c:'var(--n1)',name:'高級'}];
+const LEVELS=[{id:'N5',c:'#2f9e5b',name:'入門'},{id:'N4',c:'var(--n4)',name:'基礎'},{id:'N3',c:'var(--n3)',name:'中級'},{id:'N2',c:'var(--n2)',name:'中高級'},{id:'N1',c:'var(--n1)',name:'高級'}];
 const GOAL=30;
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY='kotoba-line-v1';
 let S={xp:0,streak:0,lastDay:'',todayXp:0,todayDate:'',done:{},mistakes:[]};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
-function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()}
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush();cfPush()}
 /* ---------- 雲端存檔：從 Claude 連結開時，進度存在 Sungyi 的 Claude 帳號（電腦、手機都同步）；開本機檔案時只用瀏覽器存檔 ---------- */
 let cloudRef=null,cloudBusy=false,cloudAgain=false;
 function cloudPush(){
@@ -1244,6 +1832,24 @@ function mergeProgress(a,b){ /* 兩份進度合併：過站取聯集，其他取
     if(JSON.stringify(S)!==before&&!L&&typeof renderHome==='function')renderHome();
   }catch(e){}
 })();
+
+/* ---------- 雲端存檔（Cloudflare 版）：從 *.pages.dev 開時，用登入的 Email 把紀錄存在 Cloudflare，手機、電腦同步 ---------- */
+const ON_CF=/\.pages\.dev$/.test(location.hostname);
+let cfReady=false,cfT=null;
+function cfSend(body,keep){return fetch('/api/progress?k=app',{method:'PUT',headers:{'content-type':'application/json'},body,credentials:'same-origin',keepalive:!!keep}).catch(()=>{})}
+function cfPush(){if(!cfReady)return;clearTimeout(cfT);cfT=setTimeout(()=>{cfT=null;cfSend(JSON.stringify(S))},800)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cfReady&&cfT){clearTimeout(cfT);cfT=null;cfSend(JSON.stringify(S),true)}});
+(async()=>{
+  if(!ON_CF)return;
+  try{
+    const r=await fetch('/api/progress?k=app',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;
+    const d=await r.json(),before=JSON.stringify(S);
+    if(d&&d.done)S=mergeProgress(S,d);
+    cfReady=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    if(JSON.stringify(S)!==JSON.stringify(d))cfPush();
+    if(JSON.stringify(S)!==before&&!L&&typeof renderHome==='function')renderHome();
+  }catch(e){}
+})();
 /* 舊版 5 站的進度轉到新的 21 站 */
 const MIG={'n5-01':['hira1'],'n5-02':['greet'],'n5-03':['num','food'],'n5-04':['desu'],'n5-05':['kano']};
 Object.keys(MIG).forEach(k=>{if(S.done[k]){MIG[k].forEach(n=>{S.done[n]=S.done[n]||S.done[k]});delete S.done[k];save()}});
@@ -1261,7 +1867,10 @@ function pickVoice(){try{
   jaVoice=ja.sort((a,b)=>rank(a)-rank(b))[0]||null;
 }catch(e){}}
 if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
-function speak(t,rate=.9){if(!canSpeak||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
+/* 語音：電腦語音念純假名時，常把助詞「は／へ」念成 ha／he。送出前把「詞尾的は／へ」換成「わ／え」再去掉空格
+   （單一個假名、「はは（母）」這種整個字就是は的不換） */
+function ttsFix(t){return String(t).split(/(\s+)/).map(w=>/^(.|はは)$/.test(w)?w:w.replace(/は(?=[、。！？!?」』]*$)/,'わ').replace(/へ(?=[、。！？!?」』]*$)/,'え').replace(/は(?=[、])/g,'わ')).join('').replace(/\s+/g,'')}
+function speak(t,rate=.9){if(!canSpeak||!t)return;t=ttsFix(t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- sound effects（Web Audio 即時合成，不用音檔） ---------- */
 let AC=null;
@@ -1287,67 +1896,108 @@ function sfx(kind){
   }catch(e){}
 }
 
-/* ---------- mascot「沐沐」：寶寶吉祥物（依 Sungyi 兒子的樣子卡通化：圓頭短髮、黑亮大眼、肉肉臉頰、小嘟嘴、星星衣服） ---------- */
+/* ---------- mascot「沐沐」：8-bit 像素風（坐姿寶寶：粗外框、大圓頭、細毛、點點眼、粉紅臉頰、星星連身衣） ---------- */
+const PX_COL={K:'var(--baby-line)',S:'var(--baby-skin)',B:'var(--baby-blush)',C:'#a8c8f2',Y:'var(--gold)',E:'var(--baby-eye)',M:'var(--baby-mouth)',P:'var(--baby-lip)',T:'#7cc4f2',Z:'#1b1b1f',O:'#ffffff',G:'#9aa3ad'};
+/* 把一行行的字母圖轉成方塊；同一行連續同色合併成一個長方形 */
+function px(rows,y0=0){
+  let out='';
+  rows.forEach((row,j)=>{let i=0;while(i<row.length){const c=row[i];if(c==='.'){i++;continue}
+    let k=i;while(k<row.length&&row[k]===c)k++;out+=`<rect x="${i}" y="${y0+j}" width="${k-i}" height="1" fill="${PX_COL[c]}"/>`;i=k}});
+  return out;
+}
+/* 24×25 格：粗咖啡色外框、大圓頭、頭頂兩撮細毛、點點眼、粉紅臉頰、淺藍星星連身衣、坐姿 */
+const PX_BODY=px([
+  '........KKKKKKKK........',
+  '......KKSSSSSSSSKK......',
+  '.....KSSSSKSSSKSSSK.....',
+  '....KSSSSSSKSKSSSSSK....',
+  '...KSSSSSSSSSSSSSSSSK...',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '...KSSSSSSSSSSSSSSSSK...',
+  '....KSSSSSSSSSSSSSSK....',
+  '......KKSSSSSSSSKK......',
+  '......KCCCCCCCCCCK......',
+  '.....KCCCCCCCCCCCCK.....',
+  '....KSKCCCCYCCCCCKSK....',
+  '....KSKCCCYYYCCCCKSK....',
+  '....KKKCCCCYCCCCCKKK....',
+  '.....KCCCCCCCCCCCCK.....',
+  '...KKCCCCCCCCCCCCCCKK...',
+  '..KSSKCCCCCKKCCCCCKSSK..',
+  '..KSSSKKKKK..KKKKKSSSK..',
+  '..KKKKK..........KKKKK..']);
+const PX_CHEEK=px(['....BB............BB....','....BB............BB....'],10);
+const PX_PART={
+  eN:px(['.......E........E.......','.......E........E.......'],8),
+  eH:px(['.......E........E.......','......E.E......E.E......'],8),
+  eS:px(['......KK........KK......','........................','.......E........E.......','.......E........E.......'],6),
+  mN:px(['...........MM...........'],12),
+  mH:px(['..........KMMK..........','...........PP...........'],11),
+  mS:px(['...........KK...........','..........K..K..........'],11),
+  fH:px(['.Y....................Y.','YYY..................YYY','.Y....................Y.']),
+  fS:px(['.......T................','.......T................'],10)};
 function bot(state='',cls=''){
-  return `<svg class="bot ${state} ${cls}" viewBox="0 0 120 132" role="img" aria-label="吉祥物沐沐${state==='happy'?'很開心':state==='sad'?'有點難過':''}">
-  <g class="bot-all">
-    <g class="fx-happy"><path d="M10 24l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="var(--gold)"/><path d="M106 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--gold)"/><circle cx="110" cy="40" r="3" fill="var(--baby-blush)"/></g>
-    <!-- 身體：星星連身衣 -->
-    <rect class="arm-l" x="24" y="94" width="14" height="22" rx="7" fill="var(--baby-skin)" stroke="var(--baby-line)" stroke-width="2.5"/>
-    <rect class="arm-r" x="82" y="94" width="14" height="22" rx="7" fill="var(--baby-skin)" stroke="var(--baby-line)" stroke-width="2.5"/>
-    <ellipse cx="48" cy="125" rx="9" ry="5.5" fill="var(--baby-skin)" stroke="var(--baby-line)" stroke-width="2.5"/>
-    <ellipse cx="72" cy="125" rx="9" ry="5.5" fill="var(--baby-skin)" stroke="var(--baby-line)" stroke-width="2.5"/>
-    <path d="M36 104q0-14 24-14t24 14v10q0 10-24 10t-24-10z" fill="var(--baby-cloth)" stroke="var(--baby-line)" stroke-width="3"/>
-    <g fill="var(--baby-star)"><path d="M48 104l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/><path d="M70 109l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/><circle cx="60" cy="116" r="1.6"/><circle cx="74" cy="99" r="1.4"/><circle cx="44" cy="115" r="1.4"/></g>
-    <!-- 頭 -->
-    <circle cx="19" cy="62" r="8" fill="var(--baby-skin)" stroke="var(--baby-line)" stroke-width="2.5"/>
-    <circle cx="101" cy="62" r="8" fill="var(--baby-skin)" stroke="var(--baby-line)" stroke-width="2.5"/>
-    <circle cx="60" cy="56" r="42" fill="var(--baby-skin)" stroke="var(--baby-line)" stroke-width="3"/>
-    <path d="M22 46q6-30 38-31t38 31q-12-14-38-15t-38 15z" fill="var(--baby-hair)" opacity=".22"/>
-    <g fill="none" stroke="var(--baby-hair)" stroke-width="2" stroke-linecap="round"><path d="M55 15q2-6 7-7"/><path d="M61 15q3-5 8-5"/><path d="M50 16q0-5 3-8"/></g>
-    <!-- 眉毛 -->
-    <g class="e-normal e-happy-brow" fill="none" stroke="var(--baby-hair)" stroke-width="2" stroke-linecap="round" opacity=".55"><path d="M38 50q6-3 12 0"/><path d="M70 50q6-3 12 0"/></g>
-    <g class="e-sad" fill="none" stroke="var(--baby-hair)" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M37 53l13-6"/><path d="M83 53l-13-6"/></g>
-    <!-- 眼睛 -->
-    <g class="e-normal"><g class="blink"><ellipse cx="45" cy="63" rx="7.6" ry="8.6" fill="var(--baby-eye)"/><ellipse cx="75" cy="63" rx="7.6" ry="8.6" fill="var(--baby-eye)"/></g><circle cx="48" cy="59.5" r="2.8" fill="#fff"/><circle cx="78" cy="59.5" r="2.8" fill="#fff"/><circle cx="43" cy="66.5" r="1.1" fill="#fff"/><circle cx="73" cy="66.5" r="1.1" fill="#fff"/></g>
-    <g class="e-happy" fill="none" stroke="var(--baby-eye)" stroke-width="4" stroke-linecap="round"><path d="M37 65q8-9 16 0"/><path d="M67 65q8-9 16 0"/></g>
-    <g class="e-sad" fill="none" stroke="var(--baby-eye)" stroke-width="3.6" stroke-linecap="round"><path d="M38 64q7 4 14 0"/><path d="M68 64q7 4 14 0"/></g>
-    <!-- 臉頰、鼻子 -->
-    <ellipse cx="32" cy="77" rx="8" ry="5" fill="var(--baby-blush)" opacity=".6"/><ellipse cx="88" cy="77" rx="8" ry="5" fill="var(--baby-blush)" opacity=".6"/>
-    <path d="M57 73q3 2 6 0" fill="none" stroke="var(--baby-line)" stroke-width="2" stroke-linecap="round" opacity=".6"/>
-    <!-- 嘴巴 -->
-    <g class="m-normal"><ellipse cx="60" cy="83" rx="5" ry="3.4" fill="var(--baby-lip)"/><path d="M55.5 82.6q4.5-2 9 0" fill="none" stroke="var(--baby-line)" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>
-    <g class="m-happy"><path d="M49 79h22q-2 13-11 13t-11-13z" fill="var(--baby-mouth)" stroke="var(--baby-line)" stroke-width="2" stroke-linejoin="round"/><ellipse cx="60" cy="88" rx="5.5" ry="3" fill="var(--baby-lip)"/></g>
-    <g class="m-sad"><path d="M52 87q8-7 16 0" fill="none" stroke="var(--baby-line)" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="60" cy="88.5" rx="5" ry="2.4" fill="var(--baby-lip)"/></g>
-    <g class="fx-sad"><path d="M38 69c2.6 4.4 4 7 4 8.6a4 4 0 0 1-8 0c0-1.6 1.4-4.2 4-8.6z" fill="#7cc4f2" stroke="var(--baby-line)" stroke-width="1.2"/></g>
+  return `<svg class="bot pix ${state} ${cls}" viewBox="0 0 24 25" shape-rendering="crispEdges" role="img" aria-label="吉祥物沐沐${state==='happy'?'很開心':state==='sad'?'有點難過':''}">
+  <g class="bot-all">${PX_BODY}${PX_CHEEK}
+    <g class="e-normal blink">${PX_PART.eN}</g><g class="e-happy">${PX_PART.eH}</g><g class="e-sad">${PX_PART.eS}</g>
+    <g class="m-normal">${PX_PART.mN}</g><g class="m-happy">${PX_PART.mH}</g><g class="m-sad">${PX_PART.mS}</g>
+    <g class="fx-happy">${PX_PART.fH}</g><g class="fx-sad">${PX_PART.fS}</g>
   </g></svg>`;
 }
+/* ---------- 進度條：坐著的像素沐沐一蹦一蹦往終點旗子前進，到終點就跳起來慶祝 ---------- */
+const PX_FLAG=`<svg viewBox="0 0 9 14" shape-rendering="crispEdges" aria-hidden="true">${px(['GZZOOZZOO','GZZOOZZOO','GOOZZOOZZ','GOOZZOOZZ','GZZOOZZOO','GZZOOZZOO','G........','G........','G........','G........','G........','G........','G........','GGG......'])}</svg>`;
+function trail(p,cls=''){
+  p=Math.max(0,Math.min(1,p||0));
+  return `<div class="trail ${cls}${p>=1?' done':''}" style="--p:${p}"><div class="trail-track"><i></i></div><span class="crawler">${bot('','walker')}</span><span class="flag">${PX_FLAG}</span><span class="cheer">${bot('happy')}</span></div>`;
+}
+function setTrail(el,p){if(!el)return;p=Math.max(0,Math.min(1,p||0));el.style.setProperty('--p',p);el.classList.toggle('done',p>=1)}
+
 
 /* ---------- home ---------- */
+/* 單字庫的學習紀錄（vocab.html 存在同一個瀏覽器） */
+function vocabNote(){
+  let n=0;try{n=Object.keys((JSON.parse(localStorage.getItem('kotoba-vocab')||'{}').learned)||{}).length}catch(e){}
+  return n?`已學會 ${n} 個單字，從上次的位置繼續。`:'N5、N4 單字：讀音、中文、動詞變化、例句和發音，一頁一個字。';
+}
+/* 文法庫的學習紀錄（grammar.html 存在同一個瀏覽器） */
+function grammarNote(){
+  let n=0;try{n=Object.keys((JSON.parse(localStorage.getItem('kotoba-grammar')||'{}').learned)||{}).length}catch(e){}
+  return n?`已學會 ${n} 個文法，從上次的位置繼續。`:'N5、N4 文法：接法、說明、使用場景和紅字標示的例句，一頁一個文法。';
+}
+const READY_LV=[...new Set(SECTIONS.map(s=>s.lv))];
+const curLv=()=>READY_LV.includes(S.level)?S.level:'N5';
 function renderHome(){
-  const doneCount=LESSONS.filter(l=>S.done[l.id]).length;
-  const curIdx=LESSONS.findIndex(l=>!S.done[l.id]);
+  const lv=curLv(),LV=LESSONS.filter(l=>l.lv===lv),lvInfo=LEVELS.find(v=>v.id===lv);
+  document.body.dataset.lv=lv;applyFuri();
+  const doneCount=LV.filter(l=>S.done[l.id]).length;
+  const curIdx=LV.findIndex(l=>!S.done[l.id]);
   const tx=todayXp();
   const station=(l)=>{
-    const i=LESSONS.indexOf(l);
+    const i=LV.indexOf(l);
     const done=!!S.done[l.id], cur=i===curIdx, locked=!done&&!cur;
     const cls=done?'done':cur?'current':'locked';
     const action=locked?`<span class="lock-tag">${IC.lock} 完成上一站解鎖</span>`
       :`<button class="btn${done?' ghost':''}" data-start="${l.id}">${done?'再練一次':'出發'}</button>`;
     return `<li class="station ${cls}"><div class="dot"><i>${done?IC.check:''}</i></div>
-      <div class="card"><div class="code"><small>N5</small><b>${l.no}</b></div>
+      <div class="card"><div class="code"><small>${l.lv}</small><b>${l.no}</b></div>
       <div class="meta"><b>${l.title}</b><small>${l.sub}</small>${l.mn?`<span class="mn">大家的日本語 ${l.mn}</span>`:''}</div>${action}</div></li>`;
   };
-  const routes=SECTIONS.map(s=>{
-    const ls=LESSONS.filter(l=>l.sec===s.id), n=ls.filter(l=>S.done[l.id]).length;
-    const firstIdx=LESSONS.indexOf(ls[0]);
+  const routes=SECTIONS.filter(s=>s.lv===lv).map(s=>{
+    const ls=LV.filter(l=>l.sec===s.id), n=ls.filter(l=>S.done[l.id]).length;
+    const firstIdx=LV.indexOf(ls[0]);
     const canSkip=firstIdx>0&&curIdx>=0&&curIdx<firstIdx;
     return `<section class="sec">
       <div class="sec-h"><div><h3>${s.name}</h3><small>${s.desc}・${n} / ${ls.length} 站</small></div>
       <div class="sec-btns"><button class="btn ghost small" data-guide="${s.id}">📖 重點講解</button>${canSkip?`<button class="btn ghost small" data-start="skip:${s.id}">跳站測驗</button>`:''}</div></div>
       <ol class="route">${ls.map(station).join('')}</ol></section>`;
   }).join('');
-  const stamps=LESSONS.map(l=>{const d=S.done[l.id];return `<div class="stamp-slot"><div class="stamp ${d?'got':'empty'}">${d?l.stamp:''}</div>${d?d.date.slice(5).replace('-','/'):l.no}</div>`}).join('');
+  const stamps=LV.map(l=>{const d=S.done[l.id];return `<div class="stamp-slot"><div class="stamp ${d?'got':'empty'}">${d?l.stamp:''}</div>${d?d.date.slice(5).replace('-','/'):l.no}</div>`}).join('');
   const mc=S.mistakes.length;
   $('#home').innerHTML=`
     <header class="top">
@@ -1361,13 +2011,19 @@ function renderHome(){
     <section class="goal" aria-label="今日目標">
       ${bot(tx>=GOAL?'happy':'')}
       <div class="goal-txt"><b>今日目標 ${Math.min(tx,GOAL)} / ${GOAL} XP</b>
-        <div class="bar"><i style="width:${Math.min(100,tx/GOAL*100)}%"></i></div>
+        ${trail(tx/GOAL,'goal-trail')}
         <small>${tx>=GOAL?'沐沐：今天的目標達成了，明天也要一起學喔！':'沐沐：完成 2 站就能達成今天的目標，一起加油！'}</small></div>
     </section>
+    <section class="review vlib"><div class="meta"><b>📚 單字庫</b><small>${vocabNote()}</small></div><a class="btn" href="vocab.html">打開單字庫</a>
+      <div class="vsrc" role="group" aria-label="車站單字題出題範圍"><span>車站單字題</span><button data-vsrc="all" aria-pressed="${S.vocabSrc!=='learned'}">全部</button><button data-vsrc="learned" aria-pressed="${S.vocabSrc==='learned'}">只出已學會的（${LIB.filter(w=>w.lv===lv&&LIB_LEARNED[w.lv+':'+w.w]).length}）</button></div>
+      ${S.vocabSrc==='learned'&&LIB.filter(w=>w.lv===lv&&LIB_LEARNED[w.lv+':'+w.w]).length<4?`<small class="vsrc-note">${lv} 已學會的字還不到 4 個，先用全部單字出題。</small>`:''}</section>
+    <section class="review vlib"><div class="meta"><b>📘 文法庫</b><small>${grammarNote()}</small></div><a class="btn" href="grammar.html">打開文法庫</a></section>
     <nav class="levels" aria-label="等級">
-      ${LEVELS.map((v,i)=>`<div class="lv${i===0?' on':''}" aria-disabled="${i>0}"><span class="num" style="background:${v.c}">${v.id}</span><span class="lbl">${v.name}${i>0?'・準備中':''}</span></div>`).join('')}
+      ${LEVELS.map(v=>{const ok=READY_LV.includes(v.id);return ok
+        ?`<button class="lv${v.id===lv?' on':''}" data-lv="${v.id}" aria-pressed="${v.id===lv}"><span class="num" style="background:${v.c}">${v.id}</span><span class="lbl">${v.name}</span></button>`
+        :`<div class="lv" aria-disabled="true"><span class="num" style="background:${v.c}">${v.id}</span><span class="lbl">${v.name}・準備中</span></div>`}).join('')}
     </nav>
-    <div class="section-h"><h2>N5 線・入門</h2><small>${doneCount} / ${LESSONS.length} 站完成</small></div>
+    <div class="section-h"><h2>${lv} 線・${lvInfo.name}</h2><small>${doneCount} / ${LV.length} 站完成</small></div>
     ${routes}
     <section class="review talk"><div class="meta"><b>口說練習</b><small>${canListen
         ?(LESSONS.some(l=>S.done[l.id])?'唸唸看已經學過的假名、單字和句子，電腦會告訴你有沒有唸對。':'先唸唸看第一站的假名，完成更多站後題目會更多。')
@@ -1380,6 +2036,14 @@ function renderHome(){
     <p class="foot">學習進度只存在這個瀏覽器裡。${canSpeak?'':'這個瀏覽器不支援語音，聽力題會自動略過。'}</p>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(b)startLesson(b.dataset.start)});
+/* Cloudflare 版：單字庫的「已學會」也從雲端讀（手機、電腦同步），讀到後更新首頁 */
+(async()=>{
+  if(!ON_CF)return;
+  try{const r=await fetch('/api/progress?k=vocab',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;
+    const d=await r.json();if(d&&d.learned){LIB_LEARNED=Object.assign({},d.learned,LIB_LEARNED);if(!L&&typeof renderHome==='function')renderHome()}}catch(e){}
+})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vsrc]');if(!b)return;S.vocabSrc=b.dataset.vsrc;save();renderHome()});
+document.addEventListener('click',e=>{const b=e.target.closest('button.lv[data-lv]');if(b&&b.dataset.lv!==curLv()){S.level=b.dataset.lv;save();renderHome();window.scrollTo(0,0)}});
 document.addEventListener('click',e=>{if(e.target.closest('#snd-toggle')){S.sound=!soundOn();save();renderHome();if(soundOn())sfx('ok')}});
 document.addEventListener('change',e=>{if(e.target.id==='speak-toggle'){S.speakOn=e.target.checked;save()}});
 
@@ -1395,9 +2059,9 @@ function startLesson(id){
     qs.forEach(q=>{if(q.options){const c=q.options[q.answer];q.options=shuffle(q.options);q.answer=q.options.indexOf(c)}});
   }else if(id.startsWith('skip:')){
     const sec=SECTIONS.find(s=>s.id===id.slice(5));
-    const upto=LESSONS.findIndex(l=>l.sec===sec.id);
-    lesson={id:'skip',title:'跳站測驗',sec,upto,hearts:3};
-    qs=shuffle(LESSONS.slice(0,upto).flatMap(l=>sample(l.build().filter(q=>q.type!=='match'&&q.type!=='speak'),2))).slice(0,15);
+    const upto=LESSONS.findIndex(l=>l.sec===sec.id), from=LESSONS.findIndex(l=>l.lv===sec.lv);
+    lesson={id:'skip',title:'跳站測驗',sec,upto,from,hearts:3};
+    qs=shuffle(LESSONS.slice(from,upto).flatMap(l=>sample(l.build().filter(q=>q.type!=='match'&&q.type!=='speak'),2))).slice(0,15);
   }else if(id==='speaking'){
     lesson={id:'speaking',title:'口說練習'};
     let pool=LESSONS.filter(l=>S.done[l.id]);if(!pool.length)pool=[LESSONS[0]];
@@ -1406,6 +2070,7 @@ function startLesson(id){
     qs=shuffle(qs);
   }else{lesson=LESSONS.find(l=>l.id===id);qs=lesson.build()}
   lesson=Object.assign({},lesson,{startId:id});
+  if(lesson.lv)document.body.dataset.lv=lesson.lv;
   if(!canSpeak)qs=qs.filter(q=>q.type!=='listen');
   if(id!=='speaking'&&!speakOn())qs=qs.filter(q=>q.type!=='speak');
   if(!qs.length)return;
@@ -1427,13 +2092,16 @@ function lessonShell(body,foot){
   $('#lesson').innerHTML=`
     <div class="l-head">
       <button class="x" id="btn-quit" aria-label="離開這一課">${IC.close}</button>
-      <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${L.total}" aria-valuenow="${L.correct}"><i style="width:${pct}%"></i></div>
+      <div class="l-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${L.total}" aria-valuenow="${L.correct}">${trail(L.correct/L.total,'l-trail')}</div>
+      <button class="furi-tg" id="btn-furi" aria-pressed="${S.furi!==false}" title="漢字上面顯示假名">あ 假名${S.furi!==false?'開':'關'}</button>
       <div class="hearts" title="剩下的愛心">${IC.heart}${L.hearts}</div>
     </div>
     <div class="l-body" id="l-body">${body}</div>
     <div class="l-foot" id="l-foot"><div class="l-foot-in" id="l-foot-in">${foot}</div></div>`;
   $('#btn-quit').onclick=askQuit;
+  $('#btn-furi').onclick=()=>{S.furi=S.furi===false;save();applyFuri();const b=$('#btn-furi');b.setAttribute('aria-pressed',S.furi!==false);b.textContent='あ 假名'+(S.furi!==false?'開':'關')};
 }
+function applyFuri(){document.body.classList.toggle('no-furi',S.furi===false)}
 
 function renderQ(){
   const q=L.queue[0];L.phase='ask';L.sel=null;L.picked=[];L.match={left:null,done:new Set()};
@@ -1451,7 +2119,7 @@ function renderQ(){
     b+=`<div class="show"><button class="spk big" id="spk" aria-label="播放發音">${IC.speaker}</button><button class="spk slow" id="spk-slow" aria-label="慢速播放">慢速</button></div>`;
   }
   if(q.type==='choice'||q.type==='listen'){
-    const long=q.options.some(o=>o.replace(/<[^>]+>/g,'').length>8);
+    const long=q.options.some(o=>o.replace(/<rt>.*?<\/rt>/g,'').replace(/<[^>]+>/g,'').length>(o.includes('<ruby>')?4:8)); /* 有標音的選項比較寬，短一點就改成一欄 */
     b+=`<div class="opts${long?' one':''}">${q.options.map((o,i)=>`<button class="opt${q.jpOpts?' jp':''}" data-opt="${i}" aria-pressed="false"><span class="k">${i+1}</span><span class="t">${o}</span></button>`).join('')}</div>`;
   }
   if(q.type==='type'){
@@ -1460,7 +2128,7 @@ function renderQ(){
   if(q.type==='arrange'){
     b+=`<div class="bubble">${bot('')}<p>${q.zh}</p></div>
       <div class="tray" id="tray" aria-label="你的答案"></div>
-      <div class="bank" id="bank">${q.bank.map((t,i)=>`<button class="tile" data-tile="${i}">${t}</button>`).join('')}</div>`;
+      <div class="bank" id="bank">${q.bank.map((t,i)=>`<button class="tile" data-tile="${i}">${J(t)}</button>`).join('')}</div>`;
   }
   if(q.type==='match'){
     const L1=shuffle(q.pairs.map((p,i)=>({i,t:p[0]}))), R1=shuffle(q.pairs.map((p,i)=>({i,t:p[1]})));
@@ -1581,7 +2249,7 @@ function pickOpt(i){
 }
 function drawTray(){
   const q=L.queue[0];
-  $('#tray').innerHTML=L.picked.map((i,n)=>`<button class="tile" data-back="${n}">${q.bank[i]}</button>`).join('');
+  $('#tray').innerHTML=L.picked.map((i,n)=>`<button class="tile" data-back="${n}">${J(q.bank[i])}</button>`).join('');
   document.querySelectorAll('[data-tile]').forEach(el=>el.classList.toggle('used',L.picked.includes(+el.dataset.tile)));
   document.querySelectorAll('[data-back]').forEach(el=>el.onclick=()=>{if(L.phase!=='ask')return;L.picked.splice(+el.dataset.back,1);drawTray()});
   $('#btn-check').disabled=!L.picked.length;
@@ -1632,7 +2300,7 @@ function showFeedback(ok,opts={}){
       ${!ok?'<small style="color:var(--muted)">這題會在本課最後再出現一次。</small>':''}</div></div>
     <button class="btn wide${ok?'':' bad'}" id="btn-next">繼續</button>`;
   document.querySelectorAll('.opt,.tile,#answer-input').forEach(el=>{if(el.tagName==='INPUT')el.readOnly=true});
-  $('.prog i').style.width=(L.correct/L.total*100)+'%';
+  setTrail($('.l-trail'),L.correct/L.total);$('.l-prog')?.setAttribute('aria-valuenow',L.correct);
   $('.hearts').innerHTML=IC.heart+L.hearts;
   sfx(ok?'ok':'no');
   if(sayAfter)setTimeout(()=>speak(sayAfter),350);
@@ -1679,12 +2347,12 @@ function finish(){
   S.xp+=gain;S.todayXp+=gain;
   if(isTalk){}
   else if(isReview){S.mistakes=S.mistakes.filter(m=>!L.reviewKeys.has(m.key)||L.wrongKeys.has(m.key))}
-  else if(isSkip){LESSONS.slice(0,L.lesson.upto).forEach(l=>{if(!S.done[l.id])S.done[l.id]={date:dateStr()}})}
+  else if(isSkip){LESSONS.slice(L.lesson.from||0,L.lesson.upto).forEach(l=>{if(!S.done[l.id])S.done[l.id]={date:dateStr()}})}
   else if(!S.done[L.lesson.id]){S.done[L.lesson.id]={date:dateStr()}}
   save();
   const acc=Math.round(L.total/(L.total+L.wrong)*100);
   const stampHtml=isTalk?`<div class="big-stamp" style="--stamp:var(--n1)"><b>話</b><small>SPEAKING</small></div>`:isSkip?`<div class="big-stamp" style="--stamp:var(--n2)"><b>跳</b><small>SKIP</small></div>`:isReview?`<div class="big-stamp" style="--stamp:var(--n4)"><b>復</b><small>REVIEW</small></div>`
-    :`<div class="big-stamp"><b>${L.lesson.stamp}</b><small>N5-${L.lesson.no}</small></div>`;
+    :`<div class="big-stamp"><b>${L.lesson.stamp}</b><small>${L.lesson.lv||'N5'}-${L.lesson.no}</small></div>`;
   $('#lesson').innerHTML=`<div class="l-body"><div class="result">
     <div class="bots">${stampHtml}${bot('happy')}</div>
     <h2>${isTalk?'口說練習完成！':isSkip?'跳站成功！':isReview?'複習完成！':'到站了！'}</h2>

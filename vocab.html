@@ -1,0 +1,523 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* 依照時間切換深淺底色：06:00～17:59 淺色，其他時間深色（每分鐘檢查一次） */
+(function(){function t(){var h=new Date().getHours();document.documentElement.dataset.theme=(h>=6&&h<18)?'light':'dark'}t();setInterval(t,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)t()})})();
+</script>
+<title>ことば線 單字庫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 單字庫：上方等級＋篩選，下面一張張單字卡，點開看變化表與例句 */
+:root{
+  --bg:#edf1f2; --surface:#ffffff; --surface-2:#f4f7f8; --ink:#16212e; --muted:#5b6876; --rule:#d3dbe0;
+  --line:#2f9e5b; --line-soft:#dcefe3;
+  --n4:#2f86c9; --v1:#2f86c9; --v2:#2f9e5b; --v3:#c2410c; --ai:#b4237a; --ana:#7c3aed; --nn:#5b6876;
+  --gold:#d99a00; --baby-skin:#fde4d2; --baby-line:#6b4636; --baby-hair:#3a2a22; --baby-eye:#1f1a1c; --baby-blush:#ff9aa8; --baby-lip:#f0a0a4; --baby-mouth:#9b3d45; --baby-cloth:#ffffff;
+  --f-jp:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;
+  --f-ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#18212b; --surface-2:#1f2a36; --ink:#e6edf2; --muted:#94a2af; --rule:#2c3946;
+  --line:#3fb870; --line-soft:#1b3a28; --v1:#5aa9e6; --v2:#4cc47f; --v3:#f08a4b; --ai:#f06bb5; --ana:#a78bfa; --nn:#94a2af; --gold:#f2bd2c; --baby-skin:#fde4d2; --baby-line:#2a1a14; --baby-hair:#3a2a22; --baby-eye:#1f1a1c; --baby-blush:#ff9aa8; --baby-lip:#f0a0a4; --baby-mouth:#9b3d45; --baby-cloth:#f1f3f6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#18212b; --surface-2:#1f2a36; --ink:#e6edf2; --muted:#94a2af; --rule:#2c3946;
+  --line:#3fb870; --line-soft:#1b3a28; --v1:#5aa9e6; --v2:#4cc47f; --v3:#f08a4b; --ai:#f06bb5; --ana:#a78bfa; --nn:#94a2af; --gold:#f2bd2c; --baby-skin:#fde4d2; --baby-line:#2a1a14; --baby-hair:#3a2a22; --baby-eye:#1f1a1c; --baby-blush:#ff9aa8; --baby-lip:#f0a0a4; --baby-mouth:#9b3d45; --baby-cloth:#f1f3f6; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--n4);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+.jp{font-family:var(--f-jp)}
+ruby rt{font-size:.45em;color:var(--muted);font-weight:500}
+body.no-furi rt{visibility:hidden}
+
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.back{color:var(--muted);text-decoration:none;font-size:13px;font-weight:700}
+.top h1{margin:0;font-family:var(--f-jp);font-size:24px;font-weight:900;flex:1}
+.furi-tg{border:1px solid var(--rule);background:var(--surface);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.furi-tg[aria-pressed="true"]{color:var(--line);border-color:var(--line)}
+.intro{color:var(--muted);font-size:13px;margin:6px 0 14px}
+
+.levels{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.lv{flex:0 0 auto}
+.lv{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:10px;background:var(--surface);border:1px solid var(--rule);font-weight:700;font-size:13px;cursor:pointer}
+.lv .num{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;color:#fff;font-family:var(--f-jp);font-weight:900}
+.lv.on{border-color:var(--line);box-shadow:0 0 0 2px var(--line-soft)}
+.lv[aria-disabled="true"]{color:var(--muted);cursor:default}
+.lv[aria-disabled="true"] .num{opacity:.45}
+
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;display:grid;gap:8px}
+.search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-size:15px}
+.tools>*{min-width:0}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:0 0 auto;border:1px solid var(--rule);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:12px;color:var(--muted)}
+.lsel{padding:8px 10px;font-size:14px}
+
+.list{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.card[open]{box-shadow:0 0 0 2px var(--line-soft);border-color:var(--line)}
+.card .head{list-style:none;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:12px 14px;cursor:pointer}
+.w{font-family:var(--f-jp);font-size:26px;font-weight:900;line-height:1.5}
+.r{font-family:var(--f-jp);font-size:13px;color:var(--muted);margin-left:6px;font-weight:700}
+.zh{grid-column:1;font-size:14px}
+.tags{grid-column:1;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:700;border-radius:5px;padding:1px 7px;border:1px solid currentColor}
+.tag.lvtag{color:var(--muted)}
+.side{grid-column:2;grid-row:1/span 3;display:flex;align-items:center;gap:6px}
+.say{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:0;background:var(--line);color:#fff;cursor:pointer;flex:0 0 auto}
+.say.sm{width:32px;height:32px;border-radius:8px;background:var(--surface-2);color:var(--line);border:1px solid var(--rule)}
+.say svg{width:18px;height:18px}
+.chev{width:18px;height:18px;color:var(--muted);transition:transform .2s}
+.card[open] .chev{transform:rotate(180deg)}
+
+.detail{border-top:1px solid var(--rule);padding:12px 14px 16px;display:grid;gap:14px}
+.detail h4{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.note{background:var(--surface-2);border-radius:10px;padding:8px 12px;font-size:13px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:4px 6px;border-bottom:1px solid var(--rule)}
+.tbl td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.tbl td.f{font-family:var(--f-jp);font-size:17px;font-weight:700}
+.tbl td.lab{color:var(--muted);font-size:13px;white-space:nowrap}
+.tbl td.s{width:40px;text-align:right}
+.fs{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fs .say{margin-right:4px}
+/* 手機：每一列改成「標題＋丁寧／普通兩格」，字才不會被擠到換行 */
+@media (max-width:560px){
+  .adj tr:first-child{display:none}
+  .adj tr{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;border-bottom:1px solid var(--rule);padding:6px 0}
+  .adj td{border:0;padding:2px 0}
+  .adj td.lab{grid-column:1/-1;font-weight:700}
+  .adj td.f{font-size:15px}
+  .adj td.f::before{content:attr(data-k);display:block;font-family:var(--f-ui);font-size:11px;font-weight:700;color:var(--muted)}
+}
+.tbl tr.sub td{background:var(--surface-2);font-size:12px;font-weight:700;color:var(--muted);padding:4px 6px}
+.ex{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ex li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.ex .jp{font-size:17px;font-weight:700;display:block;line-height:1.9}
+.ex small{color:var(--muted);font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.lpick{border:1px solid var(--rule);background:var(--surface);border-radius:12px}
+.lpick summary{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:14px;font-weight:700;list-style:none}
+.lpick summary::-webkit-details-marker{display:none}
+.lpick summary::after{content:"▾";margin-left:auto;color:var(--muted)}.lpick[open] summary::after{content:"▴"}
+.lpick summary small{color:var(--muted);font-weight:400;font-size:12px}
+#lsum{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px;max-height:220px;overflow-y:auto}
+.lchips .chip.all{border-style:dashed}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:99px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tog{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;cursor:pointer}.tog input{width:16px;height:16px;accent-color:var(--line)}
+.prog{margin:4px 0 10px}.prog-t{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px}
+.link{border:0;background:none;color:var(--line);font-weight:700;font-size:13px;cursor:pointer;padding:4px 0}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--rule);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--line);border-radius:99px;transition:width .3s}
+.pager-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pager-top span{white-space:nowrap;font-weight:700}.pager-top input{flex:1;accent-color:var(--line)}
+#stage{touch-action:pan-y;min-height:50vh}
+.card.page{animation:pagein .18s ease-out}
+.card.page.done{border-color:var(--line)}
+.done-badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--line);border-radius:5px;padding:1px 7px}
+@keyframes pagein{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card.page{animation:none}}
+.wrap{padding-bottom:110px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--rule);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.dock-in{max-width:760px;margin:0 auto;display:flex;gap:10px}
+.nav{width:56px;height:52px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);font-size:28px;line-height:1;cursor:pointer;color:var(--ink)}
+.nav:disabled{opacity:.35;cursor:default}
+.learn{flex:1;height:52px;border-radius:12px;border:0;background:var(--line);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.learn.on{background:var(--surface);color:var(--line);border:2px solid var(--line)}
+.bot{display:block;flex:0 0 auto;overflow:visible}
+.bot .e-happy,.bot .e-sad,.bot .m-happy,.bot .m-sad,.bot .fx-happy,.bot .fx-sad{display:none}
+.bot.happy .e-normal,.bot.happy .m-normal,.bot.sad .e-normal,.bot.sad .m-normal{display:none}
+.bot.happy .e-happy-brow{display:inline}
+.bot.happy .e-happy,.bot.happy .m-happy,.bot.happy .fx-happy,.bot.sad .e-sad,.bot.sad .m-sad,.bot.sad .fx-sad{display:inline}
+.bot .bot-all{transform-box:fill-box;transform-origin:50% 100%;animation:bob 3s ease-in-out infinite}
+.bot .blink{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.bot.happy .bot-all{animation:hop .45s ease-out 2}
+.bot.happy .arm-l{transform-box:fill-box;transform-origin:50% 10%;transform:rotate(55deg)}
+.bot.happy .arm-r{transform-box:fill-box;transform-origin:50% 10%;transform:rotate(-55deg)}
+.bot.sad .bot-all{animation:droop .5s ease-out forwards}
+.bot.pix .bot-all{animation-timing-function:steps(3,end)}
+.bot.pix.sad .bot-all{animation-timing-function:steps(3,end)}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes hop{40%{transform:translateY(-12px) scale(1.04,.97)}70%{transform:translateY(0) scale(1.03,.95)}}
+@keyframes droop{to{transform:translateY(4px) rotate(-5deg)}}
+
+/* 進度條：沐沐爬向終點 */
+.trail{position:relative;height:34px;flex:1;min-width:0}
+.trail-track{position:absolute;left:0;right:20px;bottom:3px;height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--rule);overflow:hidden}
+.trail-track i{display:block;height:100%;width:calc(var(--p)*100%);background:var(--trail-fill,var(--line));border-radius:99px;transition:width .5s steps(5,end)}
+.crawler{position:absolute;bottom:8px;left:calc((100% - 46px)*var(--p));width:26px;height:27px;transition:left .5s steps(5,end)}
+.crawler svg,.flag svg{display:block;width:100%;height:100%}
+.crawler .bot.walker .bot-all{animation:scoot .6s steps(2,end) infinite}
+.flag{position:absolute;right:0;bottom:3px;width:18px;height:28px}
+.cheer{position:absolute;right:16px;bottom:4px;width:28px;height:31px;display:none}
+.trail .crawler .bot,.trail .cheer .bot{width:100%!important;height:100%!important;margin:0!important}
+.trail.done .crawler{display:none}.trail.done .cheer{display:block}
+.trail.done .cheer .bot-all{animation:cheer .6s steps(4,end) 4}
+@keyframes scoot{50%{transform:translateY(-3px)}}
+@keyframes cheer{0%,100%{transform:translateY(0)}25%{transform:translateY(-6px)}50%{transform:translateY(-10px)}75%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.crawler .bot.walker .bot-all,.trail.done .cheer .bot-all{animation:none}.crawler,.trail-track i{transition:none}}
+.v-trail{margin-top:2px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="index.html">← ことば線</a>
+    <h1>單字庫</h1>
+    <button class="furi-tg" id="furi" aria-pressed="true">あ 假名開</button>
+  </header>
+  <p class="intro">一次看一個單字。按 ›（電腦用 →、手機往左滑）到下一個字時，這個字會自動記為「已學會」；想取消就點下方按鈕。下次回來會從上次的位置繼續。</p>
+  <nav class="levels" id="levels" aria-label="等級"></nav>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="搜尋：漢字、假名或中文（例：のむ、喝）" aria-label="搜尋單字">
+    <div class="chips" id="chips"></div>
+    <details class="lpick" id="lpick"><summary><span id="lsum">課程：全部</span><small>可複選</small></summary>
+      <div class="lchips" id="lchips"></div></details>
+    <div class="row2"><div class="seg" role="group" aria-label="排列方式"><button data-order="lesson">課程順序</button><button data-order="random">🔀 隨機</button></div>
+      <label class="tog"><input type="checkbox" id="onlynew"> 只看沒學會的</label></div>
+  </div>
+  <section class="prog" aria-label="學習進度"><div class="prog-t"><b id="learned"></b><button class="link" id="jump-new">跳到下一個沒學會的 ›</button></div><div id="vtrail"></div></section>
+  <div class="pager-top"><span id="pos"></span><input type="range" id="slider" min="1" value="1" aria-label="跳到第幾個單字"></div>
+  <div id="stage"></div>
+  <div class="dock"><div class="dock-in">
+    <button class="nav" id="prev" aria-label="上一個">‹</button>
+    <button class="learn" id="learn"></button>
+    <button class="nav" id="next" aria-label="下一個">›</button>
+  </div></div>
+</div>
+
+<script src="vocab-n5.js"></script>
+<script src="vocab-n4.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 發音：優先 Kyoko ---------- */
+const canSpeak='speechSynthesis' in window;let jaVoice=null;
+function pickVoice(){try{const ja=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));
+  const rank=v=>/kyoko/i.test(v.name)?(/premium|enhanced|高品質|加強/i.test(v.name)?0:1):/google/i.test(v.name)?2:3;
+  jaVoice=ja.sort((a,b)=>rank(a)-rank(b))[0]||null}catch(e){}}
+if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+/* 語音：電腦語音念純假名時，常把助詞「は／へ」念成 ha／he。送出前把「詞尾的は／へ」換成「わ／え」再去掉空格
+   （單一個假名、「はは（母）」這種整個字就是は的不換） */
+function ttsFix(t){return String(t).split(/(\s+)/).map(w=>/^(.|はは)$/.test(w)?w:w.replace(/は(?=[、。！？!?」』]*$)/,'わ').replace(/へ(?=[、。！？!?」』]*$)/,'え').replace(/は(?=[、])/g,'わ')).join('').replace(/\s+/g,'')}
+function speak(t){if(!canSpeak||!t)return;t=ttsFix(t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- 例句標記：漢字{よみ} ---------- */
+const MARK=/([一-鿿々]+)\{([^}]+)\}/g;
+const J=t=>esc(t).replace(MARK,'<ruby>$1<rt>$2</rt></ruby>');
+const K=t=>String(t).replace(MARK,'$2');
+
+/* ---------- 詞性 ---------- */
+const POS={v1:['第一類動詞','var(--v1)'],v2:['第二類動詞','var(--v2)'],v3:['第三類動詞','var(--v3)'],i:['い形容詞','var(--ai)'],na:['な形容詞','var(--ana)'],n:['名詞','var(--nn)'],q:['疑問詞','var(--nn)'],pr:['指示詞','var(--nn)'],adv:['副詞','var(--nn)']};
+const FILTERS=[['all','全部'],['v','動詞'],['i','い形容詞'],['na','な形容詞'],['n','名詞'],['etc','其他']];
+
+/* ---------- 單字資料：從 vocab-n5.js 等資料檔讀進來 ---------- */
+function parseVocab(lv,txt){
+  const out=[];let cur=null;
+  for(const line of txt.split('\n')){
+    if(!line.trim())continue;
+    if(line[0]===' '){const t=line.trim(),i=t.indexOf('=');if(cur)cur.ex.push([t.slice(0,i),t.slice(i+1)]);continue}
+    const [w,r,zh,pos,ls,note]=line.split('|');
+    cur={w,r,zh,pos,lv,ls:+ls||0,note:note||'',ex:[]};out.push(cur);
+  }
+  return out;
+}
+const WORDS=Object.entries(window.VOCAB_SRC||{}).flatMap(([lv,t])=>parseVocab(lv,t)).sort((x,y)=>x.ls-y.ls);
+
+/* ---------- 變化規則（從辭書形自動算） ---------- */
+const ROW={'う':'いえわお','く':'きけかこ','ぐ':'ぎげがご','す':'しせさそ','つ':'ちてたと','ぬ':'にねなの','ぶ':'びべばぼ','む':'みめまも','る':'りれらろ'};
+const TE1={'う':'って','つ':'って','る':'って','む':'んで','ぶ':'んで','ぬ':'んで','く':'いて','ぐ':'いで','す':'して'};
+/* 自動詞、狀態動詞通常不用可能形 */
+const NOPOT=new Set('つく 消える 壊れる 割れる 折れる 破れる 汚れる 外れる 掛かる 開く 閉まる 始まる 止まる 降る 咲く 売れる 見える 聞こえる 要る 晴れる 燃える 足りる かかる'.split(' '));
+function verbForms(r,pos,w){
+  let F;
+  if(pos==='v1'){
+    const b=r.slice(0,-1),u=r.slice(-1),[i,e,a,o]=ROW[u];
+    let te=b+TE1[u];if(r==='いく')te='いって';
+    const ta=te.replace(/て$/,'た').replace(/で$/,'だ');
+    F={masu:b+i+'ます',dict:r,nai:b+a+'ない',te,ta,nakatta:b+a+'なかった',pot:b+e+'る',vol:b+o+'う',ba:b+e+'ば',imp:b+e,pass:b+a+'れる',caus:b+a+'せる',stem:b+i};
+  }else if(pos==='v2'){
+    const b=r.slice(0,-1);
+    F={masu:b+'ます',dict:r,nai:b+'ない',te:b+'て',ta:b+'た',nakatta:b+'なかった',pot:b+'られる',vol:b+'よう',ba:b+'れば',imp:b+'ろ',pass:b+'られる',caus:b+'させる',stem:b};
+  }else if(r.endsWith('くる')){
+    F={masu:'きます',dict:'くる',nai:'こない',te:'きて',ta:'きた',nakatta:'こなかった',pot:'こられる',vol:'こよう',ba:'くれば',imp:'こい',pass:'こられる',caus:'こさせる',stem:'き'};
+  }else{
+    const p=r.replace(/する$/,'');
+    F={masu:p+'します',dict:r,nai:p+'しない',te:p+'して',ta:p+'した',nakatta:p+'しなかった',pot:p+'できる',vol:p+'しよう',ba:p+'すれば',imp:p+'しろ',pass:p+'される',caus:p+'させる',stem:p+'し'};
+  }
+  if(r==='ある')Object.assign(F,{nai:'ない',nakatta:'なかった',pot:'—',imp:'—',pass:'—',caus:'—'});
+  if(r==='わかる')Object.assign(F,{pot:'—',imp:'—'});
+  if(NOPOT.has(w))F.pot='—';
+  const s=F.masu.replace(/ます$/,'');
+  Object.assign(F,{masen:s+'ません',mashita:s+'ました',masendeshita:s+'ませんでした'});
+  return F;
+}
+function adjForms(r,pos){
+  if(pos==='i'){
+    const b=r==='いい'?'よ':r.slice(0,-1);
+    return {now:[r+'です',r],neg:[b+'くないです',b+'くない'],past:[b+'かったです',b+'かった'],pneg:[b+'くなかったです',b+'くなかった'],te:b+'くて',adv:b+'く',mod:r+' ＋名詞'};
+  }
+  return {now:[r+'です',r+'だ'],neg:[r+'じゃありません',r+'じゃない'],past:[r+'でした',r+'だった'],pneg:[r+'じゃありませんでした',r+'じゃなかった'],te:r+'で',adv:r+'に',mod:r+'な ＋名詞'};
+}
+/* 把假名變化形加回漢字（含「来る」讀音會變的情況） */
+function withKanji(word,f){
+  const {w,r}=word;if(w===r)return esc(f);
+  let n=0;while(n<w.length&&n<r.length&&w[w.length-1-n]===r[r.length-1-n])n++;
+  const Kj=w.slice(0,w.length-n),Rd=r.slice(0,r.length-n);
+  if(f.startsWith(Rd))return `<ruby>${Kj}<rt>${Rd}</rt></ruby>`+esc(f.slice(Rd.length));
+  if(Kj==='来')return `<ruby>来<rt>${f[0]}</rt></ruby>`+esc(f.slice(1));
+  return esc(f);
+}
+const sayBtn=(t,sm)=>`<button class="say${sm?' sm':''}" data-say="${esc(t)}" aria-label="播放">${SPK}</button>`;
+function verbTable(v){
+  const F=verbForms(v.r,v.pos,v.w),row=(lab,k)=>`<tr><td class="lab">${lab}</td><td class="f jp">${F[k]==='—'?'<span style="color:var(--muted)">（不使用）</span>':withKanji(v,F[k])}</td><td class="s">${F[k]==='—'?'':sayBtn(F[k],1)}</td></tr>`;
+  return `<table class="tbl"><tr class="sub"><td colspan="3">N5 會學到</td></tr>
+    ${row('ます形（禮貌）','masu')}${row('ません（否定）','masen')}${row('ました（過去）','mashita')}${row('ませんでした','masendeshita')}
+    ${row('辭書形','dict')}${row('ない形','nai')}${row('て形','te')}${row('た形','ta')}${row('なかった形','nakatta')}
+    <tr class="sub"><td colspan="3">N4 會學到</td></tr>
+    ${row('可能形（會～）','pot')}${row('意向形（～吧）','vol')}${row('ば形（如果～）','ba')}${row('命令形','imp')}${row('受身形（被～）','pass')}${row('使役形（讓～）','caus')}</table>`;
+}
+function adjTable(a){
+  const F=adjForms(a.r,a.pos),cell=(f,k)=>`<td class="f jp" data-k="${k}"><div class="fs"><span>${withKanji(a,f)}</span>${sayBtn(f,1)}</div></td>`,row=(lab,pair)=>`<tr><td class="lab">${lab}</td>${cell(pair[0],'丁寧')}${cell(pair[1],'普通')}</tr>`;
+  return `<table class="tbl adj"><tr><th></th><th>丁寧型</th><th>普通型</th></tr>
+    ${row('現在',F.now)}${row('否定',F.neg)}${row('過去',F.past)}${row('過去否定',F.pneg)}</table>
+    <table class="tbl" style="margin-top:8px"><tr><td class="lab">て形（～而且）</td><td class="f jp">${withKanji(a,F.te)}</td><td class="s">${sayBtn(F.te,1)}</td></tr>
+    <tr><td class="lab">副詞（～地）</td><td class="f jp">${withKanji(a,F.adv)}</td><td class="s">${sayBtn(F.adv,1)}</td></tr>
+    <tr><td class="lab">接名詞</td><td class="f jp">${withKanji(a,F.mod)}</td><td class="s"></td></tr></table>`;
+}
+
+/* ---------- mascot「沐沐」：8-bit 像素風（坐姿寶寶：粗外框、大圓頭、細毛、點點眼、粉紅臉頰、星星連身衣） ---------- */
+const PX_COL={K:'var(--baby-line)',S:'var(--baby-skin)',B:'var(--baby-blush)',C:'#a8c8f2',Y:'var(--gold)',E:'var(--baby-eye)',M:'var(--baby-mouth)',P:'var(--baby-lip)',T:'#7cc4f2',Z:'#1b1b1f',O:'#ffffff',G:'#9aa3ad'};
+/* 把一行行的字母圖轉成方塊；同一行連續同色合併成一個長方形 */
+function px(rows,y0=0){
+  let out='';
+  rows.forEach((row,j)=>{let i=0;while(i<row.length){const c=row[i];if(c==='.'){i++;continue}
+    let k=i;while(k<row.length&&row[k]===c)k++;out+=`<rect x="${i}" y="${y0+j}" width="${k-i}" height="1" fill="${PX_COL[c]}"/>`;i=k}});
+  return out;
+}
+/* 24×25 格：粗咖啡色外框、大圓頭、頭頂兩撮細毛、點點眼、粉紅臉頰、淺藍星星連身衣、坐姿 */
+const PX_BODY=px([
+  '........KKKKKKKK........',
+  '......KKSSSSSSSSKK......',
+  '.....KSSSSKSSSKSSSK.....',
+  '....KSSSSSSKSKSSSSSK....',
+  '...KSSSSSSSSSSSSSSSSK...',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '..KSSSSSSSSSSSSSSSSSSK..',
+  '...KSSSSSSSSSSSSSSSSK...',
+  '....KSSSSSSSSSSSSSSK....',
+  '......KKSSSSSSSSKK......',
+  '......KCCCCCCCCCCK......',
+  '.....KCCCCCCCCCCCCK.....',
+  '....KSKCCCCYCCCCCKSK....',
+  '....KSKCCCYYYCCCCKSK....',
+  '....KKKCCCCYCCCCCKKK....',
+  '.....KCCCCCCCCCCCCK.....',
+  '...KKCCCCCCCCCCCCCCKK...',
+  '..KSSKCCCCCKKCCCCCKSSK..',
+  '..KSSSKKKKK..KKKKKSSSK..',
+  '..KKKKK..........KKKKK..']);
+const PX_CHEEK=px(['....BB............BB....','....BB............BB....'],10);
+const PX_PART={
+  eN:px(['.......E........E.......','.......E........E.......'],8),
+  eH:px(['.......E........E.......','......E.E......E.E......'],8),
+  eS:px(['......KK........KK......','........................','.......E........E.......','.......E........E.......'],6),
+  mN:px(['...........MM...........'],12),
+  mH:px(['..........KMMK..........','...........PP...........'],11),
+  mS:px(['...........KK...........','..........K..K..........'],11),
+  fH:px(['.Y....................Y.','YYY..................YYY','.Y....................Y.']),
+  fS:px(['.......T................','.......T................'],10)};
+function bot(state='',cls=''){
+  return `<svg class="bot pix ${state} ${cls}" viewBox="0 0 24 25" shape-rendering="crispEdges" role="img" aria-label="吉祥物沐沐${state==='happy'?'很開心':state==='sad'?'有點難過':''}">
+  <g class="bot-all">${PX_BODY}${PX_CHEEK}
+    <g class="e-normal blink">${PX_PART.eN}</g><g class="e-happy">${PX_PART.eH}</g><g class="e-sad">${PX_PART.eS}</g>
+    <g class="m-normal">${PX_PART.mN}</g><g class="m-happy">${PX_PART.mH}</g><g class="m-sad">${PX_PART.mS}</g>
+    <g class="fx-happy">${PX_PART.fH}</g><g class="fx-sad">${PX_PART.fS}</g>
+  </g></svg>`;
+}
+/* ---------- 進度條：坐著的像素沐沐一蹦一蹦往終點旗子前進，到終點就跳起來慶祝 ---------- */
+const PX_FLAG=`<svg viewBox="0 0 9 14" shape-rendering="crispEdges" aria-hidden="true">${px(['GZZOOZZOO','GZZOOZZOO','GOOZZOOZZ','GOOZZOOZZ','GZZOOZZOO','GZZOOZZOO','G........','G........','G........','G........','G........','G........','G........','GGG......'])}</svg>`;
+function trail(p,cls=''){
+  p=Math.max(0,Math.min(1,p||0));
+  return `<div class="trail ${cls}${p>=1?' done':''}" style="--p:${p}"><div class="trail-track"><i></i></div><span class="crawler">${bot('','walker')}</span><span class="flag">${PX_FLAG}</span><span class="cheer">${bot('happy')}</span></div>`;
+}
+function setTrail(el,p){if(!el)return;p=Math.max(0,Math.min(1,p||0));el.style.setProperty('--p',p);el.classList.toggle('done',p>=1)}
+
+/* ---------- 畫面：一頁一個單字＋學習紀錄（存在這個瀏覽器） ---------- */
+const SKEY='kotoba-vocab';
+let S={furi:true,lv:'N5',f:'all',ls:0,onlyNew:false,pos:{},learned:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+S.pos=S.pos||{};S.learned=S.learned||{};
+/* 篩選改成可複選：fs＝詞性清單、lss＝課數清單（空的＝全部）；order＝lesson（課程順序）或 random（隨機） */
+function normS(){
+  if(!Array.isArray(S.fs))S.fs=S.f&&S.f!=='all'?[S.f]:[];
+  if(!Array.isArray(S.lss))S.lss=S.ls?[S.ls]:[];
+  if(S.order!=='random')S.order='lesson';
+  S.seed=S.seed||1;
+}
+normS();
+const saveS=()=>{S.savedAt=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}cfPush()};
+/* ---------- 雲端存檔（Cloudflare 版）：從 *.pages.dev 開時，用登入的 Email 把紀錄存在 Cloudflare，手機、電腦同步 ---------- */
+const ON_CF=/\.pages\.dev$/.test(location.hostname);
+let cfReady=false,cfT=null;
+function cfSend(body,keep){return fetch('/api/progress?k=vocab',{method:'PUT',headers:{'content-type':'application/json'},body,credentials:'same-origin',keepalive:!!keep}).catch(()=>{})}
+function cfPush(){if(!cfReady)return;clearTimeout(cfT);cfT=setTimeout(()=>{cfT=null;cfSend(JSON.stringify(S))},800)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cfReady&&cfT){clearTimeout(cfT);cfT=null;cfSend(JSON.stringify(S),true)}});
+
+/* 兩份單字紀錄合併：學會的字取聯集（保留較早的日期），其他設定取比較新的那份 */
+function mergeVocab(a,b){
+  const newer=(b.savedAt||0)>(a.savedAt||0)?b:a,older=newer===a?b:a;
+  const out=Object.assign({},older,newer);
+  out.pos=Object.assign({},older.pos||{},newer.pos||{});
+  out.learned=Object.assign({},older.learned||{},newer.learned||{});
+  Object.keys(out.learned).forEach(k=>{const x=(a.learned||{})[k],y=(b.learned||{})[k];if(x&&y)out.learned[k]=x<=y?x:y});
+  return out;
+}
+async function cfLoad(){
+  if(!ON_CF)return;
+  try{
+    const r=await fetch('/api/progress?k=vocab',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;
+    const d=await r.json();
+    if(d&&d.learned){S=mergeVocab(S,d);normS();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){};document.body.classList.toggle('no-furi',S.furi===false);refilter()}
+    cfReady=true;if(JSON.stringify(S)!==JSON.stringify(d))cfPush();
+  }catch(e){}
+}
+if(S.furi===false)document.body.classList.add('no-furi');
+const LV_ALL=[['N5','#2f9e5b','入門'],['N4','#2f86c9','基礎'],['N3','#d4a000','中級'],['N2','#e0731f','中高級'],['N1','#c23a5a','高級']];
+const LV=LV_ALL.map(([id,c,name])=>[id,c,name,WORDS.some(w=>w.lv===id)?1:0]);
+if(!LV.some(([id,,,ok])=>ok&&id===S.lv))S.lv='N5';
+const keyOf=w=>w.lv+':'+w.w;
+const isDone=w=>!!S.learned[keyOf(w)];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let q='',items=[],idx=0;
+function filtered(){
+  const t=q.trim();
+  const out=WORDS.filter(w=>w.lv===S.lv)
+    .filter(w=>!S.fs.length||S.fs.some(f=>f==='v'?w.pos[0]==='v':f==='etc'?['q','pr','adv'].includes(w.pos):w.pos===f))
+    .filter(w=>!S.lss.length||S.lss.includes(w.ls))
+    .filter(w=>!t||w.w.includes(t)||w.r.includes(t)||w.zh.includes(t))
+    .filter(w=>!S.onlyNew||!isDone(w));
+  return S.order==='random'?out.sort((a,b)=>hashW(a)-hashW(b)):out;
+}
+/* 隨機順序用固定的「洗牌號碼」，重新整理後順序不變；再按一次「隨機」才重洗 */
+function hashW(w){let h=2166136261^S.seed;for(const c of w.lv+w.w){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+/* 重新篩選；有上次看到的字就回到那個字，否則從第一個沒學會的開始 */
+function refilter(){
+  items=filtered();
+  const last=S.pos[S.lv];let i=items.findIndex(w=>w.w===last);
+  if(i<0)i=items.findIndex(w=>!isDone(w));
+  idx=Math.max(0,i);render();
+}
+function renderTools(){
+  $('#levels').innerHTML=LV.map(([id,c,name,ok])=>ok
+    ?`<button class="lv${S.lv===id?' on':''}" data-lv="${id}"><span class="num" style="background:${c}">${id}</span>${name}・${WORDS.filter(w=>w.lv===id).length} 字</button>`
+    :`<div class="lv" aria-disabled="true"><span class="num" style="background:${c}">${id}</span>${name}・準備中</div>`).join('');
+  const lss=[...new Set(WORDS.filter(w=>w.lv===S.lv).map(w=>w.ls))].sort((a,b)=>a-b);
+  const lname=n=>n===99?'課本外':'第'+n+'課';
+  $('#lchips').innerHTML=`<button class="chip all" data-ls="0" aria-pressed="${!S.lss.length}">全部課程</button>`+lss.map(n=>`<button class="chip" data-ls="${n}" aria-pressed="${S.lss.includes(n)}">${lname(n)}</button>`).join('');
+  const sel=lss.filter(n=>S.lss.includes(n));
+  $('#lsum').textContent='課程：'+(sel.length?sel.map(lname).join('、'):'全部（大家的日本語）');
+  $('#chips').innerHTML=FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k==='all'?!S.fs.length:S.fs.includes(k)}">${l}</button>`).join('');
+  document.querySelectorAll('[data-order]').forEach(b=>b.setAttribute('aria-pressed',S.order===b.dataset.order));
+  $('#onlynew').checked=!!S.onlyNew;
+}
+function render(dx=0){
+  renderTools();
+  const all=WORDS.filter(w=>w.lv===S.lv),nDone=all.filter(isDone).length;
+  $('#learned').textContent=`${S.lv} 已學會 ${nDone} / ${all.length} 字`;
+  const vp=all.length?nDone/all.length:0,ve=$('#vtrail .trail');if(ve)setTrail(ve,vp);else $('#vtrail').innerHTML=trail(vp,'v-trail');
+  const n=items.length;idx=Math.min(idx,Math.max(0,n-1));
+  $('#pos').textContent=n?`第 ${idx+1} / ${n} 個`:'0 個';
+  const sl=$('#slider');sl.max=Math.max(1,n);sl.value=idx+1;sl.disabled=n<2;
+  $('#prev').disabled=idx<=0;$('#next').disabled=!n||(idx>=n-1&&isDone(items[idx]));
+  const w=items[idx],lb=$('#learn');
+  if(!w){$('#stage').innerHTML=`<p class="empty">${S.onlyNew&&WORDS.some(v=>v.lv===S.lv)?'這個範圍的單字都學會了 🎉':'找不到符合的單字'}</p>`;lb.disabled=true;lb.textContent='✓ 我學會了';lb.classList.remove('on');return}
+  lb.disabled=false;const d=isDone(w);lb.classList.toggle('on',d);lb.textContent=d?'✓ 已學會（點一下取消）':'✓ 我學會了';
+  $('#stage').innerHTML=page(w);$('#stage').firstElementChild.style.setProperty('--dx',dx+'px');
+  S.pos[S.lv]=w.w;saveS();
+}
+function page(w){
+  const [pl,pc]=POS[w.pos];
+  const head=w.w===w.r?esc(w.w):withKanji(w,w.r);
+  const table=w.pos[0]==='v'?verbTable(w):(w.pos==='i'||w.pos==='na')?adjTable(w):'';
+  const d=S.learned[keyOf(w)];
+  return `<article class="card page${d?' done':''}">
+    <div class="head"><div><span class="w">${head}</span></div>
+      <div class="side">${sayBtn(w.r)}</div>
+      <div class="zh">${esc(w.zh)}</div>
+      <div class="tags"><span class="tag" style="color:${pc}">${pl}</span>${w.ls?`<span class="tag lvtag">${w.ls===99?'課本外常用字':'第'+w.ls+'課'}</span>`:''}${d?`<span class="done-badge">✓ ${d.slice(5).replace('-','/')} 學會</span>`:''}</div></div>
+    <div class="detail">
+      ${w.note?`<div class="note">💡 ${esc(w.note)}</div>`:''}
+      ${table?`<section><h4>${w.pos[0]==='v'?'動詞變化':'形容詞變化'}</h4>${table}</section>`:''}
+      <section><h4>例句</h4><ul class="ex">${w.ex.map(([jp,zh])=>`<li><div><span class="jp">${J(jp)}</span><small>${esc(zh)}</small></div>${sayBtn(K(jp),1)}</li>`).join('')}</ul></section>
+    </div></article>`;
+}
+function go(i){
+  if(i<0||i>=items.length||i===idx)return;
+  const dx=i>idx?40:-40;idx=i;render(dx);window.scrollTo({top:Math.min(window.scrollY,$('#stage').offsetTop-90)});
+}
+/* 往下一個字（› 按鈕、→ 鍵、手機往左滑）＝這個字看過了，自動記為已學會 */
+function nextLearn(){
+  const w=items[idx];if(!w)return;
+  if(!isDone(w)){
+    S.learned[keyOf(w)]=today();saveS();
+    if(S.onlyNew){items=filtered();idx=Math.min(idx,Math.max(0,items.length-1));render(40);return}
+  }
+  if(idx<items.length-1)go(idx+1);else render();
+}
+function toggleLearn(){
+  const w=items[idx];if(!w)return;
+  if(isDone(w)){delete S.learned[keyOf(w)];saveS();if(S.onlyNew)items=filtered();render();return}
+  S.learned[keyOf(w)]=today();saveS();
+  if(S.onlyNew){items=filtered();render(40)}      /* 學會的字會從清單拿掉，下一個自動補上 */
+  else if(idx<items.length-1){idx++;render(40)}
+  else render();
+}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-say]');if(s){e.preventDefault();speak(s.dataset.say);return}
+  const l=e.target.closest('[data-lv]');if(l){S.lv=l.dataset.lv;S.lss=[];saveS();refilter();return}
+  const f=e.target.closest('[data-f]');if(f){const k=f.dataset.f;
+    if(k==='all')S.fs=[];else{S.fs=S.fs.includes(k)?S.fs.filter(x=>x!==k):[...S.fs,k];if(S.fs.length>=FILTERS.length-1)S.fs=[]}
+    S.pos[S.lv]=null;saveS();refilter();return}
+  const ls=e.target.closest('[data-ls]');if(ls){const n=+ls.dataset.ls;
+    if(!n)S.lss=[];else S.lss=S.lss.includes(n)?S.lss.filter(x=>x!==n):[...S.lss,n];
+    S.pos[S.lv]=null;saveS();refilter();return}
+  const o=e.target.closest('[data-order]');if(o){if(o.dataset.order==='random'&&S.order==='random')S.seed=(Math.random()*1e9|0)+1;
+    S.order=o.dataset.order;S.pos[S.lv]=null;saveS();refilter();return}
+});
+$('#prev').onclick=()=>go(idx-1);$('#next').onclick=nextLearn;$('#learn').onclick=toggleLearn;
+$('#slider').oninput=e=>go(+e.target.value-1);
+$('#jump-new').onclick=()=>{let i=items.findIndex((w,j)=>j>idx&&!isDone(w));if(i<0)i=items.findIndex(w=>!isDone(w));if(i>=0)go(i)};
+$('#q').addEventListener('input',e=>{q=e.target.value;items=filtered();idx=0;render()});
+$('#onlynew').addEventListener('change',e=>{S.onlyNew=e.target.checked;saveS();refilter()});
+document.addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)&&document.activeElement.type!=='range')return;
+  if(e.key==='ArrowRight'){e.preventDefault();nextLearn()}else if(e.key==='ArrowLeft'){e.preventDefault();go(idx-1)}
+});
+/* 手機左右滑動換字 */
+let tx=null,ty=null;
+$('#stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0)nextLearn();else go(idx-1)}},{passive:true});
+$('#furi').addEventListener('click',()=>{const on=document.body.classList.toggle('no-furi')?false:true;S.furi=on;saveS();
+  $('#furi').setAttribute('aria-pressed',on);$('#furi').textContent='あ 假名'+(on?'開':'關')});
+(()=>{const on=!document.body.classList.contains('no-furi');$('#furi').setAttribute('aria-pressed',on);$('#furi').textContent='あ 假名'+(on?'開':'關')})();
+refilter();
+cfLoad();
+</script>

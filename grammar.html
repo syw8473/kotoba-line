@@ -1,0 +1,294 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* 依照時間切換深淺底色：06:00～17:59 淺色，其他時間深色 */
+(function(){function t(){var h=new Date().getHours();document.documentElement.dataset.theme=(h>=6&&h<18)?'light':'dark'}t();setInterval(t,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)t()})})();
+</script>
+<title>ことば線 文法庫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 文法庫：跟單字庫同一套邏輯，一頁一個文法；例句裡的文法部分用紅字標出 */
+:root{
+  --bg:#edf1f2; --surface:#ffffff; --surface-2:#f4f7f8; --ink:#16212e; --muted:#5b6876; --rule:#d3dbe0;
+  --line:#2f9e5b; --line-soft:#dcefe3; --n4:#2f86c9;
+  --hl:#d42a1f; --hl-soft:#fdecea; --warn:#b45309; --warn-soft:#fff4e0; --cmp:#2f86c9; --cmp-soft:#e6f1fa;
+  --f-jp:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;
+  --f-ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#18212b; --surface-2:#1f2a36; --ink:#e6edf2; --muted:#94a2af; --rule:#2c3946;
+  --line:#3fb870; --line-soft:#1b3a28; --hl:#ff7a6e; --hl-soft:#3a1d1b; --warn:#f2a54a; --warn-soft:#33260f; --cmp:#5aa9e6; --cmp-soft:#16293a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#18212b; --surface-2:#1f2a36; --ink:#e6edf2; --muted:#94a2af; --rule:#2c3946;
+  --line:#3fb870; --line-soft:#1b3a28; --hl:#ff7a6e; --hl-soft:#3a1d1b; --warn:#f2a54a; --warn-soft:#33260f; --cmp:#5aa9e6; --cmp-soft:#16293a; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--n4);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+.jp{font-family:var(--f-jp)}
+ruby rt{font-size:.45em;color:var(--muted);font-weight:500}
+body.no-furi rt{visibility:hidden}
+em.hl{font-style:normal;color:var(--hl);font-weight:900}
+em.hl rt{color:var(--muted)}
+
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.back{color:var(--muted);text-decoration:none;font-size:13px;font-weight:700}
+.top h1{margin:0;font-family:var(--f-jp);font-size:24px;font-weight:900;flex:1}
+.furi-tg{border:1px solid var(--rule);background:var(--surface);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.furi-tg[aria-pressed="true"]{color:var(--line);border-color:var(--line)}
+.intro{color:var(--muted);font-size:13px;margin:6px 0 14px}
+.demo{display:inline-block;font-size:11px;font-weight:700;color:var(--hl);border:1px solid var(--hl);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:middle}
+
+.levels{display:flex;gap:8px;margin-bottom:12px}
+.lv{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:10px;background:var(--surface);border:1px solid var(--rule);font-weight:700;font-size:13px;cursor:pointer}
+.lv .num{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;color:#fff;font-family:var(--f-jp);font-weight:900}
+.lv.on{border-color:var(--line);box-shadow:0 0 0 2px var(--line-soft)}
+
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;display:grid;gap:8px}
+.tools>*{min-width:0}
+.search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-size:15px}
+.chip{flex:0 0 auto;border:1px solid var(--rule);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lpick{border:1px solid var(--rule);background:var(--surface);border-radius:12px}
+.lpick summary{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:14px;font-weight:700;list-style:none}
+.lpick summary::-webkit-details-marker{display:none}
+.lpick summary::after{content:"▾";margin-left:auto;color:var(--muted)}.lpick[open] summary::after{content:"▴"}
+.lpick summary small{color:var(--muted);font-weight:400;font-size:12px}
+#lsum{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.lchips .chip.all{border-style:dashed}
+.row2{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tog{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}.tog input{width:16px;height:16px;accent-color:var(--line)}
+.count{font-size:13px;font-weight:700}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--rule);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--line);transition:width .3s}
+.pager-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pager-top span{white-space:nowrap;font-weight:700}.pager-top input{flex:1;min-width:0;accent-color:var(--line)}
+
+#stage{touch-action:pan-y;min-height:50vh}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;overflow:hidden;animation:pagein .18s ease-out}
+.card.done{border-color:var(--line)}
+@keyframes pagein{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.ghead{padding:16px 16px 14px;border-bottom:1px solid var(--rule);background:linear-gradient(var(--surface-2),var(--surface))}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.tag{font-size:11px;font-weight:700;border-radius:5px;padding:1px 7px;border:1px solid var(--muted);color:var(--muted)}
+.tag.done{background:var(--line);border-color:var(--line);color:#fff}
+.gf{margin:0;font-size:28px;font-weight:900;line-height:1.4}
+.gm{margin:2px 0 0;font-size:16px;font-weight:700;color:var(--ink)}
+.sec{padding:14px 16px 0}
+.sec:last-child{padding-bottom:16px}
+.sec h4{margin:0 0 6px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sec h4 .no{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:12px}
+.sec p{margin:0}
+.conj{font-family:var(--f-jp);font-size:16px;font-weight:700;background:var(--surface-2);border:1px dashed var(--rule);border-radius:10px;padding:8px 12px}
+.scene{margin-top:8px!important;font-size:14px}
+.scene b{color:var(--muted);font-size:12px;margin-right:4px}
+.ex{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ex li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.ex .jp{font-size:18px;font-weight:700;display:block;line-height:2}
+.ex small{color:var(--muted);font-size:14px}
+.ex small em.hl{font-weight:700}
+.say{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--surface);color:var(--line);border:1px solid var(--rule);cursor:pointer;flex:0 0 auto}
+.say svg{width:18px;height:18px}
+.box{border-radius:10px;padding:8px 12px;font-size:14px}
+.box.warn{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.box.cmp{background:var(--cmp-soft);border-left:4px solid var(--cmp)}
+.box b{display:block;font-size:12px;margin-bottom:2px}
+.box.warn b{color:var(--warn)}.box.cmp b{color:var(--cmp)}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--rule);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.dock-in{max-width:760px;margin:0 auto;display:flex;gap:10px}
+.nav{width:56px;height:52px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);font-size:28px;line-height:1;cursor:pointer;color:var(--ink)}
+.nav:disabled{opacity:.35;cursor:default}
+.learn{flex:1;height:52px;border-radius:12px;border:0;background:var(--line);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.learn.on{background:var(--surface);color:var(--line);border:2px solid var(--line)}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="index.html">← ことば線</a>
+    <h1>文法庫</h1>
+    <button class="furi-tg" id="furi" aria-pressed="true">あ 假名開</button>
+  </header>
+  <p class="intro">一次看一個文法。例句裡<em class="hl">紅字</em>就是這個文法用到的地方，中文翻譯也標出對應的意思。按 ›（電腦用 →、手機往左滑）到下一個時，這個文法會自動記為「已學會」；想取消就點下方按鈕。</p>
+  <nav class="levels" id="levels" aria-label="等級"></nav>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="搜尋：文法、中文意思（例：ように、聽說）" aria-label="搜尋文法">
+    <details class="lpick" id="lpick"><summary><span id="lsum">課程：全部</span><small>可複選</small></summary><div class="lchips" id="lchips"></div></details>
+    <div class="row2"><span class="count" id="learned"></span><label class="tog"><input type="checkbox" id="onlynew"> 只看沒學會的</label></div>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="pager-top"><span id="pos"></span><input type="range" id="slider" min="1" value="1" aria-label="跳到第幾個文法"></div>
+  <div id="stage"></div>
+  <div class="dock"><div class="dock-in">
+    <button class="nav" id="prev" aria-label="上一個">‹</button>
+    <button class="learn" id="learn"></button>
+    <button class="nav" id="next" aria-label="下一個">›</button>
+  </div></div>
+</div>
+
+<script src="grammar-n5.js"></script>
+<script src="grammar-n4.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 發音（同單字庫：優先 Kyoko，助詞は／へ念 wa／e） ---------- */
+const canSpeak='speechSynthesis' in window;let jaVoice=null;
+function pickVoice(){try{const ja=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));
+  const rank=v=>/kyoko/i.test(v.name)?(/premium|enhanced|高品質|加強/i.test(v.name)?0:1):/google/i.test(v.name)?2:3;
+  jaVoice=ja.sort((a,b)=>rank(a)-rank(b))[0]||null}catch(e){}}
+if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function ttsFix(t){return String(t).split(/(\s+)/).map(w=>/^(.|はは)$/.test(w)?w:w.replace(/は(?=[、。！？!?」』]*$)/,'わ').replace(/へ(?=[、。！？!?」』]*$)/,'え').replace(/は(?=[、])/g,'わ')).join('').replace(/\s+/g,'')}
+function speak(t){if(!canSpeak||!t)return;t=ttsFix(t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- 標記：漢字{よみ} 加假名、[ ] 變紅字 ---------- */
+const MARK=/([一-鿿々]+)\{([^}]+)\}/g;
+const R=t=>esc(t).replace(MARK,'<ruby>$1<rt>$2</rt></ruby>').replace(/\[([^\]]+)\]/g,'<em class="hl">$1</em>');
+/* 說明文字裡的 [ ] 只加粗，紅字留給「例句和接法裡的文法」 */
+const RB=t=>R(t).replace(/<em class="hl">([\s\S]*?)<\/em>/g,'<b>$1</b>');
+const K=t=>String(t).replace(MARK,'$2').replace(/[\[\]]/g,'');
+
+/* ---------- 讀資料 ---------- */
+function parse(lv,txt){
+  const out=[];let cur=null;
+  for(const line of txt.split('\n')){
+    if(!line.trim())continue;
+    if(line[0]===' '){const t=line.trim(),i=t.indexOf('=');if(cur)cur.ex.push([t.slice(0,i),t.slice(i+1)]);continue}
+    if(line[0]==='@'){if(cur){const k=line[1];cur[k]=(cur[k]?cur[k]+'\n':'')+line.slice(2).trim()}continue}
+    const [f,m,ls]=line.split('|');cur={f,m,lv,ls:+ls||0,ex:[]};out.push(cur);
+  }
+  return out;
+}
+const ITEMS=Object.entries(window.GRAMMAR_SRC||{}).flatMap(([lv,t])=>parse(lv,t)).sort((a,b)=>a.ls-b.ls);
+const LV=[['N5','#2f9e5b'],['N4','#2f86c9']].filter(([id])=>ITEMS.some(g=>g.lv===id));
+
+/* ---------- 紀錄（demo 先存在這個瀏覽器） ---------- */
+const SKEY='kotoba-grammar';
+let S={furi:true,lv:'N5',lss:[],onlyNew:false,pos:{},learned:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+const saveS=()=>{S.savedAt=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}cfPush()};
+/* ---------- 雲端存檔（Cloudflare 版）：手機、電腦同步，做法同單字庫 ---------- */
+const ON_CF=/\.pages\.dev$/.test(location.hostname);
+let cfReady=false,cfT=null;
+function cfSend(body,keep){return fetch('/api/progress?k=grammar',{method:'PUT',headers:{'content-type':'application/json'},body,credentials:'same-origin',keepalive:!!keep}).catch(()=>{})}
+function cfPush(){if(!cfReady)return;clearTimeout(cfT);cfT=setTimeout(()=>{cfT=null;cfSend(JSON.stringify(S))},800)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cfReady&&cfT){clearTimeout(cfT);cfT=null;cfSend(JSON.stringify(S),true)}});
+/* 兩份紀錄合併：學會的文法取聯集（保留較早的日期），其他設定取比較新的那份 */
+function mergeG(a,b){
+  const newer=(b.savedAt||0)>(a.savedAt||0)?b:a,older=newer===a?b:a;
+  const out=Object.assign({},older,newer);
+  out.pos=Object.assign({},older.pos||{},newer.pos||{});
+  out.learned=Object.assign({},older.learned||{},newer.learned||{});
+  Object.keys(out.learned).forEach(k=>{const x=(a.learned||{})[k],y=(b.learned||{})[k];if(x&&y)out.learned[k]=x<=y?x:y});
+  return out;
+}
+async function cfLoad(){
+  if(!ON_CF)return;
+  try{
+    const r=await fetch('/api/progress?k=grammar',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;
+    const d=await r.json();
+    if(d&&d.learned){S=mergeG(S,d);S.lss=S.lss||[];try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){};document.body.classList.toggle('no-furi',S.furi===false);refilter(null)}
+    cfReady=true;if(!d||JSON.stringify(S)!==JSON.stringify(d))cfPush();
+  }catch(e){}
+}
+const keyOf=g=>g.lv+':'+g.f;
+const isDone=g=>!!S.learned[keyOf(g)];
+if(!LV.some(([id])=>id===S.lv))S.lv=LV[0][0];
+document.body.classList.toggle('no-furi',S.furi===false);
+
+let q='',list=[],idx=0;
+function filtered(){
+  const t=q.trim();
+  return ITEMS.filter(g=>g.lv===S.lv)
+    .filter(g=>!S.lss.length||S.lss.includes(g.ls))
+    .filter(g=>!t||[g.f,g.m,g['說'],g['場']].concat(g.ex.flat()).some(x=>x&&K(x).includes(t)))
+    .filter(g=>!S.onlyNew||!isDone(g));
+}
+function refilter(keep){
+  const cur=keep||list[idx];list=filtered();
+  let i=cur?list.findIndex(g=>keyOf(g)===keyOf(cur)):-1;
+  if(i<0){const saved=S.pos[S.lv];i=list.findIndex(g=>keyOf(g)===saved);}
+  if(i<0)i=Math.max(0,list.findIndex(g=>!isDone(g)));
+  idx=Math.min(i,Math.max(0,list.length-1));
+  drawTools();draw();
+}
+
+function card(g){
+  const n=(no,t)=>`<h4><span class="no">${no}</span>${t}</h4>`;
+  return `<article class="card${isDone(g)?' done':''}">
+    <div class="ghead">
+      <div class="tags"><span class="tag">${g.lv}・大家的日本語 第 ${g.ls} 課</span>${isDone(g)?'<span class="tag done">已學會</span>':''}</div>
+      <h2 class="gf jp">${R(g.f)}</h2>
+      <p class="gm">${R(g.m)}</p>
+    </div>
+    ${g['接']?`<div class="sec">${n('接','怎麼接')}<div class="conj">${R(g['接'])}</div></div>`:''}
+    <div class="sec">${n('說','說明與使用場景')}<p>${RB(g['說']||'')}</p>${g['場']?`<p class="scene"><b>🎬 什麼時候用</b>${RB(g['場'])}</p>`:''}</div>
+    <div class="sec">${n('例','例句')}<ul class="ex">${g.ex.map(([jp,zh])=>`<li><div><span class="jp">${R(jp)}</span><small>${R(zh)}</small></div><button class="say" data-say="${esc(K(jp))}" aria-label="播放例句">${SPK}</button></li>`).join('')}</ul></div>
+    ${g['注']?`<div class="sec"><div class="box warn"><b>⚠️ 小心</b>${R(g['注'])}</div></div>`:''}
+    ${g['比']?`<div class="sec"><div class="box cmp"><b>🔁 跟誰很像</b>${R(g['比'])}</div></div>`:''}
+  </article>`;
+}
+
+function drawTools(){
+  $('#levels').innerHTML=LV.map(([id,c])=>{const all=ITEMS.filter(g=>g.lv===id);
+    return `<button class="lv${S.lv===id?' on':''}" data-lv="${id}"><span class="num" style="background:${c}">${id}</span>${all.length} 個文法</button>`}).join('');
+  const ls=[...new Set(ITEMS.filter(g=>g.lv===S.lv).map(g=>g.ls))].sort((a,b)=>a-b);
+  S.lss=S.lss.filter(x=>ls.includes(x));
+  $('#lchips').innerHTML=`<button class="chip all" data-ls="0" aria-pressed="${!S.lss.length}">全部</button>`+ls.map(l=>`<button class="chip" data-ls="${l}" aria-pressed="${S.lss.includes(l)}">第 ${l} 課</button>`).join('');
+  $('#lsum').textContent='課程：'+(S.lss.length?S.lss.slice().sort((a,b)=>a-b).map(l=>'第'+l+'課').join('、'):'全部');
+  $('#onlynew').checked=!!S.onlyNew;
+  const all=ITEMS.filter(g=>g.lv===S.lv),d=all.filter(isDone).length;
+  $('#learned').textContent=`${S.lv} 已學會 ${d} / ${all.length}`;
+  $('#barfill').style.width=(all.length?d/all.length*100:0)+'%';
+}
+function draw(dx){
+  const g=list[idx];
+  $('#pos').textContent=list.length?`${idx+1} / ${list.length}`:'0 / 0';
+  $('#slider').max=Math.max(1,list.length);$('#slider').value=idx+1;
+  $('#prev').disabled=idx<=0;$('#next').disabled=!list.length;
+  if(!g){$('#stage').innerHTML='<p class="empty">沒有符合條件的文法。</p>';$('#learn').hidden=true;return}
+  $('#learn').hidden=false;
+  $('#stage').innerHTML=card(g);
+  const c=$('#stage .card');if(dx)c.style.setProperty('--dx',dx+'px');
+  $('#learn').className='learn'+(isDone(g)?' on':'');
+  $('#learn').textContent=isDone(g)?'✓ 已學會（點一下取消）':'標記為已學會';
+  S.pos[S.lv]=keyOf(g);saveS();
+}
+function go(d){const n=idx+d;if(n<0||n>=list.length)return;idx=n;draw(d*24);window.scrollTo({top:0,behavior:'smooth'})}
+/* 按 › 時順手把這個文法記成已學會 */
+function nextLearn(){
+  const g=list[idx];if(!g)return;
+  if(!isDone(g))S.learned[keyOf(g)]=new Date().toISOString().slice(0,10);
+  if(S.onlyNew){list=filtered();idx=Math.min(idx,Math.max(0,list.length-1));drawTools();draw(24);return}
+  drawTools();
+  if(idx<list.length-1)go(1);else draw();
+}
+function toggleLearn(){const g=list[idx];if(!g)return;const k=keyOf(g);if(S.learned[k])delete S.learned[k];else S.learned[k]=new Date().toISOString().slice(0,10);drawTools();draw()}
+
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say);return}
+  const lv=e.target.closest('[data-lv]');if(lv){S.lv=lv.dataset.lv;S.lss=[];refilter(null);return}
+  const l=e.target.closest('[data-ls]');if(l){const n=+l.dataset.ls;
+    if(!n)S.lss=[];else S.lss=S.lss.includes(n)?S.lss.filter(x=>x!==n):S.lss.concat(n);refilter();return}
+});
+$('#prev').onclick=()=>go(-1);$('#next').onclick=nextLearn;$('#learn').onclick=toggleLearn;
+$('#slider').oninput=e=>{idx=+e.target.value-1;draw()};
+$('#q').oninput=e=>{q=e.target.value;refilter()};
+$('#onlynew').onchange=e=>{S.onlyNew=e.target.checked;refilter()};
+$('#furi').onclick=()=>{S.furi=S.furi===false;document.body.classList.toggle('no-furi',!S.furi);$('#furi').setAttribute('aria-pressed',S.furi);$('#furi').textContent=S.furi?'あ 假名開':'あ 假名關';saveS()};
+$('#furi').setAttribute('aria-pressed',S.furi!==false);$('#furi').textContent=S.furi!==false?'あ 假名開':'あ 假名關';
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight')nextLearn();if(e.key==='ArrowLeft')go(-1)});
+let tx=null,ty=0;
+$('#stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?nextLearn():go(-1)}},{passive:true});
+refilter(null);
+cfLoad();
+</script>
