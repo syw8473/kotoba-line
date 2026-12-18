@@ -1,0 +1,169 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* 依照時間切換深淺底色：06:00～17:59 淺色，其他時間深色 */
+(function(){function t(){var h=new Date().getHours();document.documentElement.dataset.theme=(h>=6&&h<18)?'light':'dark'}t();setInterval(t,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)t()})})();
+</script>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="沐沐日文">
+<meta name="application-name" content="沐沐日文">
+<meta name="theme-color" content="#2f9e5b">
+<title>沐沐日文 文法速查</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 文法速查：一頁看完一個等級的文法（精簡小抄） */
+:root{
+  --bg:#edf1f2; --surface:#ffffff; --surface-2:#f4f7f8; --ink:#16212e; --muted:#5b6876; --rule:#d3dbe0;
+  --line:#2f9e5b; --line-soft:#dcefe3; --n4:#2f86c9;
+  --hl:#d42a1f; --hl-soft:#fdecea; --warn:#b45309; --warn-soft:#fff4e0; --cmp:#2f86c9; --cmp-soft:#e6f1fa;
+  --f-jp:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;
+  --f-ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#18212b; --surface-2:#1f2a36; --ink:#e6edf2; --muted:#94a2af; --rule:#2c3946;
+  --line:#3fb870; --line-soft:#1b3a28; --hl:#ff7a6e; --hl-soft:#3a1d1b; --warn:#f2a54a; --warn-soft:#33260f; --cmp:#5aa9e6; --cmp-soft:#16293a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#18212b; --surface-2:#1f2a36; --ink:#e6edf2; --muted:#94a2af; --rule:#2c3946;
+  --line:#3fb870; --line-soft:#1b3a28; --hl:#ff7a6e; --hl-soft:#3a1d1b; --warn:#f2a54a; --warn-soft:#33260f; --cmp:#5aa9e6; --cmp-soft:#16293a; color-scheme:dark}
+body[data-lv="N4"]{--line:#2f86c9;--line-soft:#e6f1fa}
+body[data-lv="N3"]{--line:#c99700;--line-soft:#f6ecc6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-lv="N4"]{--line:#5aa9e6;--line-soft:#16293a}:root:not([data-theme="light"]) body[data-lv="N3"]{--line:#f2bd2c;--line-soft:#3a3010}}
+:root[data-theme="dark"] body[data-lv="N4"]{--line:#5aa9e6;--line-soft:#16293a}
+:root[data-theme="dark"] body[data-lv="N3"]{--line:#f2bd2c;--line-soft:#3a3010}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--n4);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+.jp{font-family:var(--f-jp)}
+ruby rt{font-size:.45em;color:var(--muted);font-weight:500}
+body.no-furi rt{visibility:hidden}
+em.hl{font-style:normal;color:var(--hl);font-weight:900}
+em.hl rt{color:var(--muted)}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.back{color:var(--muted);text-decoration:none;font-size:13px;font-weight:700}
+.top h1{margin:0;font-family:var(--f-jp);font-size:24px;font-weight:900;flex:1}
+.lvsel{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 8px;font-size:14px;font-weight:700;cursor:pointer}
+.furi-tg{border:1px solid var(--rule);background:var(--surface);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.furi-tg[aria-pressed="true"]{color:var(--line);border-color:var(--line)}
+.intro{color:var(--muted);font-size:13px;margin:6px 0 12px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:grid;gap:8px;border-bottom:1px solid var(--rule)}
+.tools>*{min-width:0}
+.search{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-size:15px}
+.jump{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.jump a{flex:0 0 auto;text-decoration:none;border:1px solid var(--rule);background:var(--surface);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.jump a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stat{font-size:12px;color:var(--muted)}
+.lesson{scroll-margin-top:130px;margin-top:18px}
+.lesson h2{margin:0 0 8px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.lesson h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+.items{display:grid;gap:8px}
+.it{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:10px 12px}
+.it.done{border-left:4px solid var(--line)}
+.row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.f{font-family:var(--f-jp);font-size:18px;font-weight:900;color:var(--ink);text-decoration:none}
+.f:hover{text-decoration:underline}
+.m{font-size:14px;font-weight:700;color:var(--muted)}
+.ck{margin-left:auto;font-size:11px;font-weight:700;color:var(--line)}
+.conj{font-family:var(--f-jp);font-size:13px;color:var(--muted);margin-top:2px}
+.ex{display:flex;align-items:center;gap:8px;margin-top:6px;background:var(--surface-2);border-radius:8px;padding:4px 6px 4px 10px}
+.ex div{flex:1;min-width:0}
+.ex .jp{display:block;font-size:15px;font-weight:700;line-height:1.9}
+.ex small{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+.say{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--surface);color:var(--line);border:1px solid var(--rule);cursor:pointer;flex:0 0 auto}
+.say svg{width:16px;height:16px}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+@media print{.tools,.say,.furi-tg,.back,.lvsel{display:none}.it{break-inside:avoid}body{background:#fff}}
+</style>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="index.html">← 沐沐日文</a>
+    <h1>文法速查</h1>
+    <select class="lvsel" id="lvsel" aria-label="選擇等級"></select>
+    <button class="furi-tg" id="furi" aria-pressed="true">あ 假名開</button>
+  </header>
+  <p class="intro">一頁快速複習整個等級的文法。<em class="hl">紅字</em>是文法本身；點文法名稱可以到文法庫看完整說明和更多例句，左邊有色線的是已學會的；右上角可以切換 N5、N4、N3。</p>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="搜尋：文法、中文意思（例：ても、可以）" aria-label="搜尋文法">
+    <nav class="jump" id="jump" aria-label="跳到第幾課"></nav>
+    <span class="stat" id="stat"></span>
+  </div>
+  <main id="list"></main>
+</div>
+<script src="grammar-n5.js"></script>
+<script src="grammar-n4.js"></script>
+<script src="grammar-n3.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 發音（同單字庫：優先 Kyoko，助詞は／へ念 wa／e） ---------- */
+const canSpeak='speechSynthesis' in window;let jaVoice=null;
+function pickVoice(){try{const ja=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));
+  const rank=v=>/kyoko/i.test(v.name)?(/premium|enhanced|高品質|加強/i.test(v.name)?0:1):/google/i.test(v.name)?2:3;
+  jaVoice=ja.sort((a,b)=>rank(a)-rank(b))[0]||null}catch(e){}}
+if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function ttsFix(t){const ws=String(t).split(/(\s+)/),multi=ws.filter(w=>w.trim()).length>1;return ws.map(w=>(w==='は'||w==='へ')?(multi?(w==='は'?'わ':'え'):w):/^(.|はは)$/.test(w)?w:w.replace(/は(?=[、。！？!?」』]*$)/,'わ').replace(/へ(?=[、。！？!?」』]*$)/,'え').replace(/は(?=[、])/g,'わ')).join('').replace(/\s+/g,'')}
+function speak(t){if(!canSpeak||!t)return;t=ttsFix(t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- 標記：漢字{よみ} 加假名、[ ] 變紅字 ---------- */
+const MARK=/([一-鿿々]+)\{([^}]+)\}/g;
+const R=t=>esc(t).replace(MARK,'<ruby>$1<rt>$2</rt></ruby>').replace(/\[([^\]]+)\]/g,'<em class="hl">$1</em>');
+
+/* 目前開放的等級：先做 N5，之後加進來就好 */
+const READY=['N5','N4','N3'];
+const P=new URLSearchParams(location.search);
+let LVL=READY.includes(P.get('lv'))?P.get('lv'):READY[0];
+let UNIT,ITEMS;
+function parse(lv,txt){const out=[];let cur=null;
+  for(const line of txt.split('\n')){if(!line.trim())continue;
+    if(line[0]===' '){const t=line.trim(),i=t.indexOf('=');if(cur)cur.ex.push([t.slice(0,i),t.slice(i+1)]);continue}
+    if(line[0]==='@'){if(cur){const k=line[1];cur[k]=(cur[k]?cur[k]+'\n':'')+line.slice(2).trim()}continue}
+    const [f,m,ls]=line.split('|');cur={f,m,lv,ls:+ls||0,ex:[]};out.push(cur)}
+  return out}
+const K=t=>String(t).replace(MARK,'$2').replace(/[\[\]]/g,'');
+let G={};try{G=JSON.parse(localStorage.getItem('kotoba-grammar')||'{}')}catch(e){}
+const learned=G.learned||{};
+const isDone=g=>!!learned[g.lv+':'+g.f];
+const COUNT=lv=>parse(lv,(window.GRAMMAR_SRC||{})[lv]||'').length;
+$('#lvsel').innerHTML=READY.map(lv=>`<option value="${lv}">${lv}（${COUNT(lv)} 個文法）</option>`).join('');
+function setLevel(lv){
+  LVL=lv;UNIT=LVL==='N3'?'單元':'課';
+  ITEMS=parse(LVL,(window.GRAMMAR_SRC||{})[LVL]||'').sort((a,b)=>a.ls-b.ls);
+  document.title=`沐沐日文 ${LVL} 文法速查`;$('#lvsel').value=LVL;
+  document.body.dataset.lv=LVL;
+}
+setLevel(LVL);
+$('#lvsel').onchange=e=>{setLevel(e.target.value);$('#q').value='';
+  try{history.replaceState(null,'','?lv='+LVL)}catch(err){}
+  render();window.scrollTo({top:0})};
+let furi=G.furi!==false;
+function setFuri(){document.body.classList.toggle('no-furi',!furi);$('#furi').setAttribute('aria-pressed',furi);$('#furi').textContent=furi?'あ 假名開':'あ 假名關'}
+setFuri();
+$('#furi').onclick=()=>{furi=!furi;setFuri();try{const s=JSON.parse(localStorage.getItem('kotoba-grammar')||'{}');s.furi=furi;localStorage.setItem('kotoba-grammar',JSON.stringify(s))}catch(e){}};
+
+function item(g){const [jp,zh]=g.ex[0]||['',''];
+  return `<article class="it${isDone(g)?' done':''}">
+    <div class="row"><a class="f" href="grammar.html?lv=${g.lv}&f=${encodeURIComponent(g.f)}">${R(g.f)}</a><span class="m">${R(g.m)}</span>${isDone(g)?'<span class="ck">✓ 已學會</span>':''}</div>
+    ${g['接']?`<div class="conj">${R(g['接'])}</div>`:''}
+    ${jp?`<div class="ex"><div><span class="jp">${R(jp)}</span><small>${R(zh)}</small></div><button class="say" data-say="${esc(K(jp))}" aria-label="播放例句">${SPK}</button></div>`:''}
+  </article>`}
+function render(){
+  const t=$('#q').value.trim();
+  const list=ITEMS.filter(g=>!t||[g.f,g.m,g['接']].concat(g.ex[0]||[]).some(x=>x&&K(x).includes(t)));
+  const ls=[...new Set(list.map(g=>g.ls))];
+  $('#jump').innerHTML=ls.map(l=>`<a href="#ls${l}">第${l}${UNIT}</a>`).join('');
+  const d=ITEMS.filter(isDone).length;
+  $('#stat').textContent=t?`找到 ${list.length} 個文法`:`共 ${ITEMS.length} 個文法・已學會 ${d} 個`;
+  $('#list').innerHTML=list.length?ls.map(l=>`<section class="lesson" id="ls${l}"><h2>第 ${l} ${UNIT}</h2><div class="items">${list.filter(g=>g.ls===l).map(item).join('')}</div></section>`).join(''):'<p class="empty">沒有符合的文法。</p>';
+}
+render();
+$('#q').oninput=render;
+document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s)speak(s.dataset.say)});
+</script>

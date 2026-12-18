@@ -5,7 +5,13 @@
 /* 依照時間切換深淺底色：06:00～17:59 淺色，其他時間深色（每分鐘檢查一次） */
 (function(){function t(){var h=new Date().getHours();document.documentElement.dataset.theme=(h>=6&&h<18)?'light':'dark'}t();setInterval(t,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)t()})})();
 </script>
-<title>ことば線 單字庫</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="沐沐日文">
+<meta name="application-name" content="沐沐日文">
+<meta name="theme-color" content="#2f9e5b">
+<title>沐沐日文 單字庫</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -170,7 +176,7 @@ body.no-furi rt{visibility:hidden}
 
 <div class="wrap">
   <header class="top">
-    <a class="back" href="index.html">← ことば線</a>
+    <a class="back" href="index.html">← 沐沐日文</a>
     <h1>單字庫</h1>
     <button class="furi-tg" id="furi" aria-pressed="true">あ 假名開</button>
   </header>
@@ -196,6 +202,7 @@ body.no-furi rt{visibility:hidden}
 
 <script src="vocab-n5.js"></script>
 <script src="vocab-n4.js"></script>
+<script src="vocab-n3.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -210,7 +217,7 @@ function pickVoice(){try{const ja=speechSynthesis.getVoices().filter(v=>/^ja/i.t
 if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 /* 語音：電腦語音念純假名時，常把助詞「は／へ」念成 ha／he。送出前把「詞尾的は／へ」換成「わ／え」再去掉空格
    （單一個假名、「はは（母）」這種整個字就是は的不換） */
-function ttsFix(t){return String(t).split(/(\s+)/).map(w=>/^(.|はは)$/.test(w)?w:w.replace(/は(?=[、。！？!?」』]*$)/,'わ').replace(/へ(?=[、。！？!?」』]*$)/,'え').replace(/は(?=[、])/g,'わ')).join('').replace(/\s+/g,'')}
+function ttsFix(t){const ws=String(t).split(/(\s+)/),multi=ws.filter(w=>w.trim()).length>1;return ws.map(w=>(w==='は'||w==='へ')?(multi?(w==='は'?'わ':'え'):w):/^(.|はは)$/.test(w)?w:w.replace(/は(?=[、。！？!?」』]*$)/,'わ').replace(/へ(?=[、。！？!?」』]*$)/,'え').replace(/は(?=[、])/g,'わ')).join('').replace(/\s+/g,'')}
 function speak(t){if(!canSpeak||!t)return;t=ttsFix(t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- 例句標記：漢字{よみ} ---------- */
@@ -429,10 +436,10 @@ function renderTools(){
     ?`<button class="lv${S.lv===id?' on':''}" data-lv="${id}"><span class="num" style="background:${c}">${id}</span>${name}・${WORDS.filter(w=>w.lv===id).length} 字</button>`
     :`<div class="lv" aria-disabled="true"><span class="num" style="background:${c}">${id}</span>${name}・準備中</div>`).join('');
   const lss=[...new Set(WORDS.filter(w=>w.lv===S.lv).map(w=>w.ls))].sort((a,b)=>a-b);
-  const lname=n=>n===99?'課本外':'第'+n+'課';
-  $('#lchips').innerHTML=`<button class="chip all" data-ls="0" aria-pressed="${!S.lss.length}">全部課程</button>`+lss.map(n=>`<button class="chip" data-ls="${n}" aria-pressed="${S.lss.includes(n)}">${lname(n)}</button>`).join('');
+  const unitW=S.lv==='N3'?'單元':'課',lname=n=>n===99?'課本外':'第'+n+unitW;
+  $('#lchips').innerHTML=`<button class="chip all" data-ls="0" aria-pressed="${!S.lss.length}">全部${S.lv==='N3'?'單元':'課程'}</button>`+lss.map(n=>`<button class="chip" data-ls="${n}" aria-pressed="${S.lss.includes(n)}">${lname(n)}</button>`).join('');
   const sel=lss.filter(n=>S.lss.includes(n));
-  $('#lsum').textContent='課程：'+(sel.length?sel.map(lname).join('、'):'全部（大家的日本語）');
+  $('#lsum').textContent='課程：'+(sel.length?sel.map(lname).join('、'):(S.lv==='N3'?'全部（N3 主題單元）':'全部（大家的日本語）'));
   $('#chips').innerHTML=FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k==='all'?!S.fs.length:S.fs.includes(k)}">${l}</button>`).join('');
   document.querySelectorAll('[data-order]').forEach(b=>b.setAttribute('aria-pressed',S.order===b.dataset.order));
   $('#onlynew').checked=!!S.onlyNew;
@@ -461,7 +468,7 @@ function page(w){
     <div class="head"><div><span class="w">${head}</span></div>
       <div class="side">${sayBtn(w.r)}</div>
       <div class="zh">${esc(w.zh)}</div>
-      <div class="tags"><span class="tag" style="color:${pc}">${pl}</span>${w.ls?`<span class="tag lvtag">${w.ls===99?'課本外常用字':'第'+w.ls+'課'}</span>`:''}${d?`<span class="done-badge">✓ ${d.slice(5).replace('-','/')} 學會</span>`:''}</div></div>
+      <div class="tags"><span class="tag" style="color:${pc}">${pl}</span>${w.ls?`<span class="tag lvtag">${w.ls===99?'課本外常用字':'第'+w.ls+(w.lv==='N3'?'單元':'課')}</span>`:''}${d?`<span class="done-badge">✓ ${d.slice(5).replace('-','/')} 學會</span>`:''}</div></div>
     <div class="detail">
       ${w.note?`<div class="note">💡 ${esc(w.note)}</div>`:''}
       ${table?`<section><h4>${w.pos[0]==='v'?'動詞變化':'形容詞變化'}</h4>${table}</section>`:''}

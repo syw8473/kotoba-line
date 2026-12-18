@@ -5,7 +5,13 @@
 /* 依照時間切換深淺底色：06:00～17:59 淺色，其他時間深色 */
 (function(){function t(){var h=new Date().getHours();document.documentElement.dataset.theme=(h>=6&&h<18)?'light':'dark'}t();setInterval(t,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)t()})})();
 </script>
-<title>ことば線 文法庫</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="沐沐日文">
+<meta name="application-name" content="沐沐日文">
+<meta name="theme-color" content="#2f9e5b">
+<title>沐沐日文 文法庫</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -92,6 +98,12 @@ em.hl rt{color:var(--muted)}
 .ex .jp{font-size:18px;font-weight:700;display:block;line-height:2}
 .ex small{color:var(--muted);font-size:14px}
 .ex small em.hl{font-weight:700}
+.exhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.exhead h4{margin:0}
+.more{border:1px solid var(--rule);background:var(--surface);color:var(--line);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.more span{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;margin-left:2px}
+.more:active{transform:scale(.96)}
+.ex.swap li{animation:exin .25s ease}@keyframes exin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ex.swap li{animation:none}}
 .say{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--surface);color:var(--line);border:1px solid var(--rule);cursor:pointer;flex:0 0 auto}
 .say svg{width:18px;height:18px}
 .box{border-radius:10px;padding:8px 12px;font-size:14px}
@@ -111,7 +123,7 @@ em.hl rt{color:var(--muted)}
 
 <div class="wrap">
   <header class="top">
-    <a class="back" href="index.html">← ことば線</a>
+    <a class="back" href="index.html">← 沐沐日文</a>
     <h1>文法庫</h1>
     <button class="furi-tg" id="furi" aria-pressed="true">あ 假名開</button>
   </header>
@@ -134,6 +146,10 @@ em.hl rt{color:var(--muted)}
 
 <script src="grammar-n5.js"></script>
 <script src="grammar-n4.js"></script>
+<script src="grammar-n3.js"></script>
+<script src="grammar-more-n5.js"></script>
+<script src="grammar-more-n4.js"></script>
+<script src="grammar-more-n3.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -145,7 +161,7 @@ function pickVoice(){try{const ja=speechSynthesis.getVoices().filter(v=>/^ja/i.t
   const rank=v=>/kyoko/i.test(v.name)?(/premium|enhanced|高品質|加強/i.test(v.name)?0:1):/google/i.test(v.name)?2:3;
   jaVoice=ja.sort((a,b)=>rank(a)-rank(b))[0]||null}catch(e){}}
 if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function ttsFix(t){return String(t).split(/(\s+)/).map(w=>/^(.|はは)$/.test(w)?w:w.replace(/は(?=[、。！？!?」』]*$)/,'わ').replace(/へ(?=[、。！？!?」』]*$)/,'え').replace(/は(?=[、])/g,'わ')).join('').replace(/\s+/g,'')}
+function ttsFix(t){const ws=String(t).split(/(\s+)/),multi=ws.filter(w=>w.trim()).length>1;return ws.map(w=>(w==='は'||w==='へ')?(multi?(w==='は'?'わ':'え'):w):/^(.|はは)$/.test(w)?w:w.replace(/は(?=[、。！？!?」』]*$)/,'わ').replace(/へ(?=[、。！？!?」』]*$)/,'え').replace(/は(?=[、])/g,'わ')).join('').replace(/\s+/g,'')}
 function speak(t){if(!canSpeak||!t)return;t=ttsFix(t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- 標記：漢字{よみ} 加假名、[ ] 變紅字 ---------- */
@@ -167,7 +183,15 @@ function parse(lv,txt){
   return out;
 }
 const ITEMS=Object.entries(window.GRAMMAR_SRC||{}).flatMap(([lv,t])=>parse(lv,t)).sort((a,b)=>a.ls-b.ls);
-const LV=[['N5','#2f9e5b'],['N4','#2f86c9']].filter(([id])=>ITEMS.some(g=>g.lv===id));
+/* 換例句用的例句池：grammar-more-*.js（文法標題一行，下面空一格寫例句） */
+for(const [lv,t] of Object.entries(window.GRAMMAR_MORE||{})){let cur=null;
+  for(const line of t.split('\n')){if(!line.trim())continue;
+    if(line[0]===' '){const x=line.trim(),i=x.indexOf('=');if(cur)cur.more.push([x.slice(0,i),x.slice(i+1)]);continue}
+    const g=ITEMS.find(g=>g.lv===lv&&g.f===line.trim());cur=g?(g.more=g.more||[],g):null}}
+let exSet=0;
+function exList(g){const pool=g.ex.concat(g.more||[]),n=g.ex.length,sets=Math.ceil(pool.length/n);
+  const k=exSet%sets;return {rows:pool.slice(k*n,k*n+n),k,sets}}
+const LV=[['N5','#2f9e5b'],['N4','#2f86c9'],['N3','#d4a000']].filter(([id])=>ITEMS.some(g=>g.lv===id));
 
 /* ---------- 紀錄（demo 先存在這個瀏覽器） ---------- */
 const SKEY='kotoba-grammar';
@@ -194,7 +218,7 @@ async function cfLoad(){
   try{
     const r=await fetch('/api/progress?k=grammar',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;
     const d=await r.json();
-    if(d&&d.learned){S=mergeG(S,d);S.lss=S.lss||[];try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){};document.body.classList.toggle('no-furi',S.furi===false);refilter(null)}
+    if(d&&d.learned){S=mergeG(S,d);S.lss=S.lss||[];applyDeep();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){};document.body.classList.toggle('no-furi',S.furi===false);refilter(null)}
     cfReady=true;if(!d||JSON.stringify(S)!==JSON.stringify(d))cfPush();
   }catch(e){}
 }
@@ -202,6 +226,10 @@ const keyOf=g=>g.lv+':'+g.f;
 const isDone=g=>!!S.learned[keyOf(g)];
 if(!LV.some(([id])=>id===S.lv))S.lv=LV[0][0];
 document.body.classList.toggle('no-furi',S.furi===false);
+/* 從速查頁點進來：grammar.html?lv=N5&f=文法 → 直接打開那個文法 */
+const DEEP=(()=>{const p=new URLSearchParams(location.search),lv=p.get('lv'),f=p.get('f');return lv&&f?ITEMS.find(g=>g.lv===lv&&g.f===f):null})();
+function applyDeep(){if(DEEP){S.lv=DEEP.lv;S.lss=[];S.onlyNew=false;S.pos[DEEP.lv]=keyOf(DEEP)}}
+applyDeep();
 
 let q='',list=[],idx=0;
 function filtered(){
@@ -221,16 +249,16 @@ function refilter(keep){
 }
 
 function card(g){
-  const n=(no,t)=>`<h4><span class="no">${no}</span>${t}</h4>`;
+  const n=(no,t)=>`<h4><span class="no">${no}</span>${t}</h4>`,E=exList(g);
   return `<article class="card${isDone(g)?' done':''}">
     <div class="ghead">
-      <div class="tags"><span class="tag">${g.lv}・大家的日本語 第 ${g.ls} 課</span>${isDone(g)?'<span class="tag done">已學會</span>':''}</div>
+      <div class="tags"><span class="tag">${g.lv==='N3'?`N3・主題 第 ${g.ls} 單元`:`${g.lv}・大家的日本語 第 ${g.ls} 課`}</span>${isDone(g)?'<span class="tag done">已學會</span>':''}</div>
       <h2 class="gf jp">${R(g.f)}</h2>
       <p class="gm">${R(g.m)}</p>
     </div>
     ${g['接']?`<div class="sec">${n('接','怎麼接')}<div class="conj">${R(g['接'])}</div></div>`:''}
     <div class="sec">${n('說','說明與使用場景')}<p>${RB(g['說']||'')}</p>${g['場']?`<p class="scene"><b>🎬 什麼時候用</b>${RB(g['場'])}</p>`:''}</div>
-    <div class="sec">${n('例','例句')}<ul class="ex">${g.ex.map(([jp,zh])=>`<li><div><span class="jp">${R(jp)}</span><small>${R(zh)}</small></div><button class="say" data-say="${esc(K(jp))}" aria-label="播放例句">${SPK}</button></li>`).join('')}</ul></div>
+    <div class="sec"><div class="exhead">${n('例','例句')}${E.sets>1?`<button class="more" id="more" aria-label="換一組例句">🔄 換一組 <span>${E.k+1}/${E.sets}</span></button>`:''}</div><ul class="ex">${E.rows.map(([jp,zh])=>`<li><div><span class="jp">${R(jp)}</span><small>${R(zh)}</small></div><button class="say" data-say="${esc(K(jp))}" aria-label="播放例句">${SPK}</button></li>`).join('')}</ul></div>
     ${g['注']?`<div class="sec"><div class="box warn"><b>⚠️ 小心</b>${R(g['注'])}</div></div>`:''}
     ${g['比']?`<div class="sec"><div class="box cmp"><b>🔁 跟誰很像</b>${R(g['比'])}</div></div>`:''}
   </article>`;
@@ -241,13 +269,14 @@ function drawTools(){
     return `<button class="lv${S.lv===id?' on':''}" data-lv="${id}"><span class="num" style="background:${c}">${id}</span>${all.length} 個文法</button>`}).join('');
   const ls=[...new Set(ITEMS.filter(g=>g.lv===S.lv).map(g=>g.ls))].sort((a,b)=>a-b);
   S.lss=S.lss.filter(x=>ls.includes(x));
-  $('#lchips').innerHTML=`<button class="chip all" data-ls="0" aria-pressed="${!S.lss.length}">全部</button>`+ls.map(l=>`<button class="chip" data-ls="${l}" aria-pressed="${S.lss.includes(l)}">第 ${l} 課</button>`).join('');
-  $('#lsum').textContent='課程：'+(S.lss.length?S.lss.slice().sort((a,b)=>a-b).map(l=>'第'+l+'課').join('、'):'全部');
+  $('#lchips').innerHTML=`<button class="chip all" data-ls="0" aria-pressed="${!S.lss.length}">全部</button>`+ls.map(l=>`<button class="chip" data-ls="${l}" aria-pressed="${S.lss.includes(l)}">第 ${l} ${S.lv==='N3'?'單元':'課'}</button>`).join('');
+  $('#lsum').textContent='課程：'+(S.lss.length?S.lss.slice().sort((a,b)=>a-b).map(l=>'第'+l+(S.lv==='N3'?'單元':'課')).join('、'):'全部');
   $('#onlynew').checked=!!S.onlyNew;
   const all=ITEMS.filter(g=>g.lv===S.lv),d=all.filter(isDone).length;
   $('#learned').textContent=`${S.lv} 已學會 ${d} / ${all.length}`;
   $('#barfill').style.width=(all.length?d/all.length*100:0)+'%';
 }
+let lastG=null;
 function draw(dx){
   const g=list[idx];
   $('#pos').textContent=list.length?`${idx+1} / ${list.length}`:'0 / 0';
@@ -255,6 +284,7 @@ function draw(dx){
   $('#prev').disabled=idx<=0;$('#next').disabled=!list.length;
   if(!g){$('#stage').innerHTML='<p class="empty">沒有符合條件的文法。</p>';$('#learn').hidden=true;return}
   $('#learn').hidden=false;
+  if(g!==lastG){lastG=g;exSet=0}
   $('#stage').innerHTML=card(g);
   const c=$('#stage .card');if(dx)c.style.setProperty('--dx',dx+'px');
   $('#learn').className='learn'+(isDone(g)?' on':'');
@@ -274,6 +304,7 @@ function toggleLearn(){const g=list[idx];if(!g)return;const k=keyOf(g);if(S.lear
 
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say);return}
+  if(e.target.closest('#more')){exSet++;draw();const v=$('#stage .ex');if(v)v.classList.add('swap');return}
   const lv=e.target.closest('[data-lv]');if(lv){S.lv=lv.dataset.lv;S.lss=[];refilter(null);return}
   const l=e.target.closest('[data-ls]');if(l){const n=+l.dataset.ls;
     if(!n)S.lss=[];else S.lss=S.lss.includes(n)?S.lss.filter(x=>x!==n):S.lss.concat(n);refilter();return}
